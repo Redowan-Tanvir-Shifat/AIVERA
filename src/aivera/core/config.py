@@ -25,9 +25,9 @@ class Settings(BaseSettings):
     tavily_api_key: str = ""
 
     # Configurable Provider-Agnostic Model Routing (LiteLLM)
-    aivera_primary_model: str = "gemini/gemini-flash-latest"
+    aivera_primary_model: str = "groq/qwen/qwen3.8-27b"
     aivera_secondary_model: str = "gemini/gemma-4-31b-it"
-    aivera_fallback_model: str = "groq/qwen/qwen3.8-27b"
+    aivera_fallback_model: str = "gemini/gemini-flash-latest"
     aivera_max_tokens: int = 1024
     aivera_working_memory_turns: int = 15
 

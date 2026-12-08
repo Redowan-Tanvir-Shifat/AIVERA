@@ -12,11 +12,18 @@ from aivera.core.config import Settings, get_settings
 from aivera.core.events import Event, EventBus
 from aivera.core.sanitizer import SecretSanitizer
 from aivera.core.telemetry import TelemetryService
+from aivera.mcp.host import MCPToolHost
+from aivera.mcp.memory_tools import register_core_tools
 from aivera.memory.database import LocalDatabase
+from aivera.memory.embeddings import Embedder, MultilingualEmbedder
+from aivera.memory.store import HybridSQLiteMemoryStore, MemoryStore
 from aivera.memory.working import WorkingMemory
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    embedder: Embedder | None = None,
+) -> FastAPI:
     """Build and configure the headless A.I.V.E.R.A. FastAPI application."""
     cfg = settings or get_settings()
     cfg.aivera_data_dir.mkdir(parents=True, exist_ok=True)
@@ -26,7 +33,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     telemetry = TelemetryService(db)
     sanitizer = SecretSanitizer()
     working_memory = WorkingMemory(max_turns=cfg.aivera_working_memory_turns)
-    brain = BrainOrchestrator(cfg, working_memory, telemetry)
+    memory_store: MemoryStore = HybridSQLiteMemoryStore(db, embedder or MultilingualEmbedder())
+    mcp_host = MCPToolHost(telemetry)
+    register_core_tools(mcp_host, memory_store)
+    brain = BrainOrchestrator(
+        cfg,
+        working_memory,
+        telemetry,
+        memory_store=memory_store,
+        mcp_host=mcp_host,
+    )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -36,6 +52,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.telemetry = telemetry
         app.state.sanitizer = sanitizer
         app.state.working_memory = working_memory
+        app.state.memory_store = memory_store
+        app.state.mcp_host = mcp_host
         app.state.brain = brain
         await bus.publish(Event(topic="system.started", payload={"version": __version__}))
         yield
@@ -53,6 +71,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.telemetry = telemetry
     app.state.sanitizer = sanitizer
     app.state.working_memory = working_memory
+    app.state.memory_store = memory_store
+    app.state.mcp_host = mcp_host
     app.state.brain = brain
 
     @app.get("/health")
@@ -79,6 +99,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def telemetry_summary() -> dict[str, Any]:
         """Expose local SQLite unit-economics & audit summary."""
         return telemetry.get_summary()
+
+    @app.get("/memory/stats")
+    async def memory_stats() -> dict[str, Any]:
+        """Expose local 3-tier hybrid memory counts."""
+        return memory_store.stats()
+
+    @app.get("/mcp/tools")
+    async def mcp_tools() -> dict[str, Any]:
+        """List registered in-process FastMCP tools and autonomy levels."""
+        return {"tools": mcp_host.list_tools()}
 
     @app.websocket("/ws/console")
     async def console_ws(websocket: WebSocket) -> None:
@@ -120,6 +150,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     user_text=sanitized.text,
                     event_id=event.event_id,
                     pipeline="command",
+                    confirmed=bool(data.get("confirmed", False)),
                 )
 
                 await websocket.send_json(
@@ -131,6 +162,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                         "language": result.language,
                         "intent": result.intent,
                         "model": result.model_used,
+                        "tools_used": result.tools_used,
+                        "confirmation_required": result.confirmation_required,
                         "redacted_count": sanitized.redacted_count,
                         "latency_ms": result.latency_ms,
                         "tokens": {
