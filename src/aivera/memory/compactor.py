@@ -74,3 +74,4 @@ class MemoryCompactor:
             remaining_memories=remaining,
             latency_ms=latency_ms,
         )
+

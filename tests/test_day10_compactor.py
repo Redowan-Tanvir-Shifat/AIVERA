@@ -77,3 +77,4 @@ def test_memory_compact_endpoint(tmp_path: Path) -> None:
         body = res.json()
         assert body["removed_duplicates"] == 1
         assert body["remaining_memories"] == 1
+
