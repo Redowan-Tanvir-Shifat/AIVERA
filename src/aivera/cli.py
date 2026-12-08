@@ -74,6 +74,17 @@ def render_tools(base_url: str) -> None:
     console.print(table)
 
 
+def run_compaction(base_url: str) -> None:
+    """Trigger memory compaction and print the zero-bloat report."""
+    rep = httpx.post(f"{base_url}/memory/compact", timeout=10.0).json()
+    console.print(
+        f"[green]Compaction complete ({rep['latency_ms']} ms):[/green] "
+        f"removed {rep['removed_duplicates']} duplicate memories, "
+        f"pruned {rep['pruned_cache_rows']} expired cache rows, "
+        f"{rep['remaining_memories']} memories remaining."
+    )
+
+
 def format_reply_panel(reply: dict[str, Any]) -> Panel:
     """Format a structured WebSocket reply for terminal display."""
     lang = str(reply.get("language", "en")).upper()
@@ -101,7 +112,7 @@ async def run_console(host: str, port: int) -> None:
             "Type in [green]English[/green] or [green]Banglish[/green] "
             "(e.g. 'Amar favorite editor VS Code eta mone rakho').\n"
             "Commands: [yellow]/stats[/yellow]  [yellow]/tools[/yellow]  "
-            "[yellow]/confirm[/yellow]  [yellow]/exit[/yellow]",
+            "[yellow]/compact[/yellow]  [yellow]/confirm[/yellow]  [yellow]/exit[/yellow]",
             border_style="blue",
         )
     )
@@ -130,6 +141,9 @@ async def run_console(host: str, port: int) -> None:
                 continue
             if text.lower() == "/tools":
                 render_tools(base_url)
+                continue
+            if text.lower() == "/compact":
+                run_compaction(base_url)
                 continue
 
             payload: dict[str, Any]

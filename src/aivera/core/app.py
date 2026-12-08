@@ -14,6 +14,7 @@ from aivera.core.sanitizer import SecretSanitizer
 from aivera.core.telemetry import TelemetryService
 from aivera.mcp.host import MCPToolHost
 from aivera.mcp.memory_tools import register_core_tools
+from aivera.memory.compactor import MemoryCompactor
 from aivera.memory.database import LocalDatabase
 from aivera.memory.embeddings import Embedder, MultilingualEmbedder
 from aivera.memory.store import HybridSQLiteMemoryStore, MemoryStore
@@ -34,6 +35,7 @@ def create_app(
     sanitizer = SecretSanitizer()
     working_memory = WorkingMemory(max_turns=cfg.aivera_working_memory_turns)
     memory_store: MemoryStore = HybridSQLiteMemoryStore(db, embedder or MultilingualEmbedder())
+    compactor = MemoryCompactor(db, memory_store)
     mcp_host = MCPToolHost(telemetry)
     register_core_tools(mcp_host, memory_store)
     brain = BrainOrchestrator(
@@ -104,6 +106,17 @@ def create_app(
     async def memory_stats() -> dict[str, Any]:
         """Expose local 3-tier hybrid memory counts."""
         return memory_store.stats()
+
+    @app.post("/memory/compact")
+    async def memory_compact() -> dict[str, Any]:
+        """Run zero-bloat memory deduplication & expired cache pruning."""
+        report = compactor.run()
+        return {
+            "pruned_cache_rows": report.pruned_cache_rows,
+            "removed_duplicates": report.removed_duplicates,
+            "remaining_memories": report.remaining_memories,
+            "latency_ms": report.latency_ms,
+        }
 
     @app.get("/mcp/tools")
     async def mcp_tools() -> dict[str, Any]:
