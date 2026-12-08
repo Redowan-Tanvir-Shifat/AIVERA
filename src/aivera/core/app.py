@@ -1,0 +1,150 @@
+"""Headless FastAPI + WebSocket micro-kernel for A.I.V.E.R.A."""
+
+from contextlib import asynccontextmanager
+from typing import Any
+from uuid import uuid4
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+
+from aivera import __version__
+from aivera.brain.orchestrator import BrainOrchestrator
+from aivera.core.autonomy import AutonomyLevel
+from aivera.core.config import Settings, get_settings
+from aivera.core.events import Event, EventBus
+from aivera.core.sanitizer import SecretSanitizer
+from aivera.core.telemetry import TelemetryService
+from aivera.memory.database import LocalDatabase
+from aivera.memory.working import WorkingMemory
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    """Build and configure the headless A.I.V.E.R.A. FastAPI application."""
+    cfg = settings or get_settings()
+    cfg.aivera_data_dir.mkdir(parents=True, exist_ok=True)
+
+    bus = EventBus()
+    db = LocalDatabase(cfg.db_path)
+    telemetry = TelemetryService(db)
+    sanitizer = SecretSanitizer()
+    working_memory = WorkingMemory(max_turns=cfg.aivera_working_memory_turns)
+    brain = BrainOrchestrator(cfg, working_memory, telemetry)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        app.state.settings = cfg
+        app.state.bus = bus
+        app.state.db = db
+        app.state.telemetry = telemetry
+        app.state.sanitizer = sanitizer
+        app.state.working_memory = working_memory
+        app.state.brain = brain
+        await bus.publish(Event(topic="system.started", payload={"version": __version__}))
+        yield
+        await bus.publish(Event(topic="system.stopping", payload={}))
+
+    app = FastAPI(
+        title="A.I.V.E.R.A. Core",
+        description="Local-First, Banglish-Native Hybrid Desktop AI Micro-Kernel",
+        version=__version__,
+        lifespan=lifespan,
+    )
+    app.state.settings = cfg
+    app.state.bus = bus
+    app.state.db = db
+    app.state.telemetry = telemetry
+    app.state.sanitizer = sanitizer
+    app.state.working_memory = working_memory
+    app.state.brain = brain
+
+    @app.get("/health")
+    async def health() -> dict[str, Any]:
+        """Verify headless daemon status and key configuration readiness."""
+        return {
+            "status": "ok",
+            "service": "aivera-core",
+            "version": __version__,
+            "env": cfg.aivera_env,
+            "db_path": str(cfg.db_path),
+            "models": {
+                "primary": cfg.aivera_primary_model,
+                "fallback": cfg.aivera_fallback_model,
+            },
+            "keys_configured": {
+                "gemini": bool(cfg.gemini_api_key),
+                "groq": bool(cfg.groq_api_key),
+                "tavily": bool(cfg.tavily_api_key),
+            },
+        }
+
+    @app.get("/telemetry/summary")
+    async def telemetry_summary() -> dict[str, Any]:
+        """Expose local SQLite unit-economics & audit summary."""
+        return telemetry.get_summary()
+
+    @app.websocket("/ws/console")
+    async def console_ws(websocket: WebSocket) -> None:
+        """Bidirectional WebSocket interface for CLI, Tauri UI, and future clients."""
+        await websocket.accept()
+        session_id = uuid4().hex[:12]
+        await websocket.send_json(
+            {
+                "type": "welcome",
+                "session_id": session_id,
+                "message": "A.I.V.E.R.A. Core online. Ready for English & Banglish commands.",
+                "version": __version__,
+            }
+        )
+
+        try:
+            while True:
+                data = await websocket.receive_json()
+                user_text = str(data.get("text", "")).strip()
+                if not user_text:
+                    await websocket.send_json({"type": "error", "message": "Empty command."})
+                    continue
+
+                sanitized = sanitizer.sanitize(user_text)
+                event = Event(
+                    topic="user.command",
+                    source="ws.console",
+                    payload={
+                        "session_id": session_id,
+                        "text": sanitized.text,
+                        "redacted_count": sanitized.redacted_count,
+                        "autonomy": AutonomyLevel.LEVEL_0_READ_ONLY.value,
+                    },
+                )
+                await bus.publish(event)
+
+                result = await brain.think(
+                    session_id=session_id,
+                    user_text=sanitized.text,
+                    event_id=event.event_id,
+                    pipeline="command",
+                )
+
+                await websocket.send_json(
+                    {
+                        "type": "reply",
+                        "event_id": event.event_id,
+                        "session_id": session_id,
+                        "text": result.reply,
+                        "language": result.language,
+                        "intent": result.intent,
+                        "model": result.model_used,
+                        "redacted_count": sanitized.redacted_count,
+                        "latency_ms": result.latency_ms,
+                        "tokens": {
+                            "prompt": result.prompt_tokens,
+                            "completion": result.completion_tokens,
+                        },
+                        "autonomy_level": AutonomyLevel.LEVEL_0_READ_ONLY.name,
+                    }
+                )
+        except WebSocketDisconnect:
+            working_memory.clear(session_id)
+            await bus.publish(Event(topic="client.disconnected", source="ws.console"))
+
+    return app
+
+
+app = create_app()

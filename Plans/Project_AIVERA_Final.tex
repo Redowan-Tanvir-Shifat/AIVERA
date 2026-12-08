@@ -1,0 +1,628 @@
+\documentclass[11pt,a4paper]{article}
+
+% --- Core Packages ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+% --- Color Palette (Defined BEFORE hyperref) ---
+\definecolor{navy}{RGB}{18,44,79}
+\definecolor{teal}{RGB}{13,115,119}
+\definecolor{slate}{RGB}{65,78,94}
+\definecolor{lightgray}{RGB}{246,248,250}
+\definecolor{bordergray}{RGB}{208,215,222}
+\definecolor{amberbg}{RGB}{255,248,235}
+\definecolor{amberborder}{RGB}{217,145,20}
+\definecolor{tealbg}{RGB}{236,248,248}
+\definecolor{purplebg}{RGB}{244,240,252}
+\definecolor{purpleborder}{RGB}{112,72,180}
+\definecolor{greenbg}{RGB}{237,249,242}
+\definecolor{greenborder}{RGB}{34,139,84}
+
+% --- Hyperref (Loaded last in preamble) ---
+\usepackage[colorlinks=true,linkcolor=navy,urlcolor=teal,citecolor=navy]{hyperref}
+
+% --- Header & Footer ---
+\pagestyle{fancy}
+\fancyhf{}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+% --- Callout Boxes ---
+\newtcolorbox{safeguard}[1]{
+    colback=amberbg,
+    colframe=amberborder,
+    coltitle=black,
+    fonttitle=\bfseries\small,
+    title=#1,
+    boxrule=0.8pt,
+    arc=3pt,
+    left=8pt,right=8pt,top=6pt,bottom=6pt
+}
+
+\newtcolorbox{memorynote}[1]{
+    colback=purplebg,
+    colframe=purpleborder,
+    coltitle=black,
+    fonttitle=\bfseries\small,
+    title=#1,
+    boxrule=0.8pt,
+    arc=3pt,
+    left=8pt,right=8pt,top=6pt,bottom=6pt
+}
+
+\newtcolorbox{grantbox}[1]{
+    colback=greenbg,
+    colframe=greenborder,
+    coltitle=black,
+    fonttitle=\bfseries\small,
+    title=#1,
+    boxrule=0.8pt,
+    arc=3pt,
+    left=8pt,right=8pt,top=6pt,bottom=6pt
+}
+
+% --- Section Styling ---
+\titleformat{\section}{\Large\bfseries\color{navy}}{\thesection.}{0.6em}{}[\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{teal}}{\thesubsection}{0.6em}{}
+
+\begin{document}
+
+% --- Title Block ---
+\begin{center}
+    {\Huge\bfseries\color{navy} A.I.V.E.R.A.}\\[0.3em]
+    {\large\textbf{Artificial Intelligence Virtual Evolving Reasoning Assistant}}\\[0.45em]
+    {\normalsize\color{slate} Final Zero-Budget Local-First Architecture, Banglish Intelligence, Phased Roadmap \& Hybrid SaaS Startup Blueprint}\\[0.7em]
+    \rule{\textwidth}{1.2pt}
+\end{center}
+
+\vspace{0.2em}
+\noindent\textbf{Target Hardware:} Acer Nitro 5 (12th-Gen Intel Core i7, 16\,GB System RAM, NVIDIA RTX 3050 4\,GB GPU, 512\,GB SSD, Windows 11)\\
+\textbf{Stage 1 Operating Budget:} \$0.00 (Zero-VRAM CPU ONNX Perception, Hybrid Local SSD Memory \& Multi-Provider Free Cloud Tiers)\\
+\textbf{Architecture \& Business Pattern:} Local-First Headless \texttt{FastAPI} Edge Daemon + Dynamic In-Process \texttt{FastMCP} Host $\rightarrow$ Hybrid Desktop SaaS (\texttt{Tauri} + Cloud Control Plane) \& B2B Workforce Automation (Built in Google Antigravity IDE)
+
+\tableofcontents
+\newpage
+
+% ==============================================================================
+\section{Local-First, SaaS-Ready Hybrid Architecture \& Blueprints}
+% ==============================================================================
+
+\textbf{A.I.V.E.R.A.} is engineered as a \textbf{Local-First, SaaS-Ready Ports-and-Adapters (Hexagonal) micro-kernel}. Pure browser SaaS fails on Day 1 because a remote server cannot legally read personal WhatsApp/Messenger notifications at zero cost, view active desktop windows, or override muted laptop speakers during an emergency. Conversely, monolithic local scripts fail to scale commercially. A.I.V.E.R.A. strictly separates the \textbf{Local OS Edge Layer} (audio, camera, screen context, Windows notifications, app control) from the \textbf{Core Cognitive \& Memory Layer} (\texttt{FastAPI}, \texttt{LiteLLM}/\texttt{PydanticAI}, \texttt{MemoryStore}, \texttt{FastMCP}), delivering a \textbf{\$0.00} personal executive assistant today that packages cleanly into a subscription \texttt{Tauri} Desktop SaaS and B2B cloud platform tomorrow.
+
+\subsection{Zero-Budget Hardware, Zero-VRAM Perception \& Banglish Model Routing}
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}l l l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Subsystem} & \textbf{Host} & \textbf{Est. Footprint} & \textbf{\$0 Stack, Banglish Strategy \& Failover} \\
+\midrule
+Wake, VAD \& STT & CPU + Cloud Fast-Path & $\sim$0.35\,GB RAM (0\,VRAM) & \texttt{openWakeWord} (80\,ms) + \texttt{Silero VAD} (fan-noise immune) $\rightarrow$ Groq Free \texttt{whisper-large-v3-turbo} (Banglish-prompted, $<$300\,ms) $\rightarrow$ local \texttt{faster-whisper} (\texttt{int8} offline fallback). \\
+Biometric Lease & Local CPU (\texttt{ONNX}) & $\sim$0.25\,GB RAM (0\,VRAM) & Shared CPU \texttt{onnxruntime}: ECAPA-TDNN voice + \texttt{InsightFace} ArcFace ($<$80\,ms check) with \textbf{15-Min Presence Session Lease}. \\
+Screen \& Health & Local CPU & $\sim$0.20\,GB RAM (0\,VRAM) & \texttt{mss} on-demand screen capture + clipboard/window metadata + \texttt{MediaPipe} BlazeFace (1 frame / 20\,s) + OS idle tracker. \\
+Bilingual TTS & CPU + Free Neural & $\sim$0.25\,GB RAM (0\,VRAM) & \texttt{kokoro-onnx} (English) + \texttt{edge-tts} (\texttt{bn-BD} neural Bangla/Banglish) $\rightarrow$ \texttt{piper-tts} offline fallback + \texttt{pycaw} 90\% loud boost. \\
+Hybrid Memory & Local CPU + SSD & $\sim$0.15\,GB RAM (0\,VRAM) & \texttt{SQLite} WAL + \texttt{sqlite-vec} + \texttt{SQLite FTS5} (BM25) + local \texttt{multilingual-e5-small} (\texttt{int8} ONNX) for English \& Banglish. \\
+Cognitive Brain & Cloud + Failover & 0\,GB Active VRAM & \texttt{LiteLLM} + \texttt{PydanticAI}: \texttt{Gemma 4 31B} (14,400 RPD) \& \texttt{Decision 1} (10,000 RPD) $\rightarrow$ \texttt{3.5 Flash-Lite} (500 RPD) $\rightarrow$ \texttt{4 Hydrogen} / \texttt{3.8 Flash} (screen vision \& synthesis) $\rightarrow$ Groq Free $\rightarrow$ local \texttt{Qwen 3B} (\texttt{llama.cpp}). \\
+Live Web Search & Cache + Fallback & 0\,GB Local VRAM & 6-Hr \texttt{SQLite} Cache $\rightarrow$ \texttt{Tavily} Free (1,000/mo) $\rightarrow$ \texttt{DuckDuckGo} / \texttt{SearXNG}. \\
+\bottomrule
+\end{tabularx}
+\caption{Zero-VRAM CPU perception ($\sim$1.2\,GB total RAM, leaving 100\% of 4\,GB RTX 3050 VRAM free) paired with Banglish-ready cloud routing and offline failover on the Acer Nitro 5.}
+\end{table}
+
+\subsection{Figure 1: Headless Micro-Kernel, Active Context \& Dynamic FastMCP Architecture}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    box/.style={rectangle, rounded corners=4pt, draw=navy, fill=lightgray, thick, align=center, minimum width=3.8cm, minimum height=1.1cm, font=\footnotesize},
+    gatebox/.style={rectangle, rounded corners=4pt, draw=amberborder, fill=amberbg, thick, align=center, minimum width=3.8cm, minimum height=1.1cm, font=\footnotesize},
+    busbox/.style={rectangle, rounded corners=4pt, draw=greenborder, fill=greenbg, thick, align=center, minimum width=13.5cm, minimum height=1.0cm, font=\footnotesize},
+    cloudbox/.style={rectangle, rounded corners=4pt, draw=teal, fill=tealbg, thick, align=center, minimum width=13.5cm, minimum height=1.35cm, font=\footnotesize},
+    membox/.style={rectangle, rounded corners=4pt, draw=purpleborder, fill=purplebg, thick, align=center, minimum width=13.5cm, minimum height=1.05cm, font=\footnotesize},
+    pluginbox/.style={rectangle, rounded corners=4pt, draw=navy, fill=lightgray, thick, align=center, minimum width=2.46cm, minimum height=1.25cm, font=\footnotesize},
+    mcpbox/.style={rectangle, rounded corners=4pt, draw=greenborder, fill=greenbg, thick, dashed, align=center, minimum width=2.46cm, minimum height=1.25cm, font=\footnotesize},
+    arrow/.style={->, >={Stealth[length=2.3mm]}, thick, color=slate},
+    biarrow/.style={<->, >={Stealth[length=2.3mm]}, thick, color=purpleborder}
+]
+
+% Layer 1: Sensory, Screen & Event Clients
+\node[box] (cam) {\textbf{Camera \& Screen Bus}\\Singleton OpenCV + \texttt{mss}\\Active Window \& Clipboard};
+\node[box, left=1.05cm of cam] (audioin) {\textbf{Bilingual Audio \& UI}\\openWakeWord + Silero VAD\\Groq/Local Whisper + Tauri};
+\node[box, right=1.05cm of cam] (notif) {\textbf{Multi-Channel Watchers}\\Win Toast Listener +\\Gmail IMAP + OS Idle};
+
+% Layer 2: Verification, Context & Banglish Pre-Filter Gates
+\node[gatebox, below=0.75cm of audioin] (bio) {\textbf{Presence Biometric Lease}\\0-VRAM Voice + ArcFace\\15-Min Level 1/2 Session};
+\node[box, below=0.75cm of cam] (health) {\textbf{Context \& Health Guard}\\On-Demand Screen Crop +\\60-Min Break \& Walk Lock};
+\node[gatebox, below=0.75cm of notif] (prefilter) {\textbf{0-Token Banglish Filter}\\SQLite VIP Tiers +\\Banglish Urgency Lexicon};
+
+% Layer 3: Headless FastAPI Core & Event Bus
+\node[busbox, below=0.8cm of health] (bus) {\textbf{Headless FastAPI / WebSocket Core, Async Event Bus \& Secret-Targeted Sanitizer}\\Decouples Local OS Edge from Brain $\cdot$ Enforces 3-Level Autonomy $\cdot$ Masks OTPs, Keys \& Cards Only};
+
+% Layer 4: Provider-Agnostic Orchestrator
+\node[cloudbox, below=0.7cm of bus] (hub) {\textbf{Provider-Agnostic Orchestrator (\texttt{LiteLLM} + \texttt{PydanticAI} + Dynamic Tool Router + Telemetry)}\\Workhorse: \texttt{Gemma 4 31B} (14.4K RPD) \& \texttt{Decision 1} (10K RPD) $\mid$ Intent Router: \texttt{3.5 Flash-Lite} (500 RPD)\\Vision \& Synthesis: \texttt{Gemini 4 Hydrogen} / \texttt{3.8 Flash} $\mid$ Failover: Groq Free $\rightarrow$ Local \texttt{Qwen 3B}};
+
+% Layer 5: Repository-Pattern Hybrid Memory Layer
+\node[membox, below=0.7cm of hub] (memory) {\textbf{Repository-Abstracted Hybrid 3-Tier Memory (\texttt{MemoryStore}: RAM + 512\,GB SSD)}\\Working Buffer (RAM) $\mid$ \texttt{sqlite-vec} (\texttt{multilingual-e5}) + \texttt{FTS5} (BM25 RRF) $\mid$ \texttt{SQLite} WAL Ledger};
+
+% Layer 6: Dynamic In-Process FastMCP Host + External Slot
+\node[pluginbox, below=0.85cm of memory] (comms) {\textbf{MCP: Comms}\\Banglish Drafts,\\SMTP \& Deep Links};
+\node[pluginbox, left=0.3cm of comms] (search) {\textbf{MCP: Search}\\Cache $\rightarrow$ Tavily\\ $\rightarrow$ DuckDuckGo};
+\node[pluginbox, left=0.3cm of search] (apps) {\textbf{MCP: OS \& UI}\\App Control \&\\Screen Context};
+\node[pluginbox, right=0.3cm of comms] (money) {\textbf{MCP: Ledger}\\BDT Expenses \&\\Loud Scheduler};
+\node[mcpbox, right=0.3cm of money] (mcp) {\textbf{External MCP}\\Future Cloud:\\Meta, Workspace};
+
+% Layer 7: Output & Audio Feedback Lock
+\node[gatebox, below=2.9cm of memory, minimum width=13.5cm] (tts) {\textbf{Bilingual Voice, Console \& Unit-Economics Telemetry Engine (With Audio Feedback Lock)}\\Kokoro (EN) + \texttt{bn-BD} Neural (Bangla/Banglish) + \texttt{pycaw} 90\% Loud Mode + Latency/Token Audit + Mic Mute};
+
+% Connections
+\draw[arrow] (audioin) -- (bio);
+\draw[arrow] (cam) -- (bio);
+\draw[arrow] (cam) -- (health);
+\draw[arrow] (notif) -- (prefilter);
+
+\draw[arrow] (bio) -- (bus.north -| bio);
+\draw[arrow] (health) -- (bus.north);
+\draw[arrow] (prefilter) -- (bus.north -| prefilter);
+
+\draw[biarrow] (bus) -- (hub);
+\draw[biarrow] (hub) -- (memory);
+
+\draw[arrow] (memory.south -| apps) -- (apps.north);
+\draw[arrow] (memory.south -| search) -- (search.north);
+\draw[arrow] (memory.south) -- (comms.north);
+\draw[arrow] (memory.south -| money) -- (money.north);
+\draw[arrow] (memory.south -| mcp) -- (mcp.north);
+
+\draw[arrow] (apps.south) -- (tts.north -| apps);
+\draw[arrow] (search.south) -- (tts.north -| search);
+\draw[arrow] (comms.south) -- (tts.north);
+\draw[arrow] (money.south) -- (tts.north -| money);
+\draw[arrow] (mcp.south) -- (tts.north -| mcp);
+
+\end{tikzpicture}%
+}
+\caption{Local-first hexagonal architecture uniting zero-VRAM perception, active screen awareness, Banglish hybrid memory, dynamic in-process FastMCP routing, and SaaS-ready API boundaries.}
+\end{figure}
+
+\newpage
+\subsection{Figure 2: Concurrent Execution, Banglish Triage \& Presence Lease Pipelines}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    laneheader/.style={rectangle, rounded corners=3pt, draw=navy, fill=navy, text=white, font=\bfseries\footnotesize, align=center, minimum width=4.9cm, minimum height=0.75cm},
+    stepbox/.style={rectangle, rounded corners=3pt, draw=navy, fill=lightgray, thick, font=\footnotesize, align=center, minimum width=4.9cm, minimum height=0.98cm},
+    decision/.style={rectangle, rounded corners=3pt, draw=amberborder, fill=amberbg, thick, font=\footnotesize, align=center, minimum width=4.9cm, minimum height=0.98cm},
+    cloudstep/.style={rectangle, rounded corners=3pt, draw=teal, fill=tealbg, thick, font=\footnotesize, align=center, minimum width=4.9cm, minimum height=0.98cm},
+    outbar/.style={rectangle, rounded corners=4pt, draw=navy, fill=navy!10, thick, font=\footnotesize, align=center, minimum width=15.8cm, minimum height=1.05cm},
+    arrow/.style={->, >={Stealth[length=2.2mm]}, thick, color=slate}
+]
+
+% Column Headers
+\node[laneheader] (h2) {Pipeline B: Banglish Attention Firewall};
+\node[laneheader, left=0.55cm of h2] (h1) {Pipeline A: Command \& Screen Agent};
+\node[laneheader, right=0.55cm of h2] (h3) {Pipeline C: Lease, Health \& Alarms};
+
+% Column 1: User Command Flow
+\node[stepbox, below=0.55cm of h1] (a1) {1. Wake + Silero VAD + STT\\or WebSocket / Active Screen};
+\node[decision, below=0.55cm of a1] (a2) {2. Level-Based Lease \& Scrub\\L0 Free $\mid$ L1/L2 15m Bio Lease};
+\node[cloudstep, below=0.55cm of a2] (a3) {3. Hybrid RRF Recall \& Route\\Inject Top Memories + 3--5 Tools};
+\node[decision, below=0.55cm of a3] (a4) {4. 3-Level Autonomy Gate\\Confirm External / Risky Ops};
+\node[stepbox, below=0.55cm of a4] (a5) {5. In-Process MCP Execution\\Auto-Failover + Persist Facts};
+
+% Column 2: Notification Watcher Flow
+\node[stepbox, below=0.55cm of h2] (b1) {1. Gmail IMAP Poll (45s) +\\Win Toast (WhatsApp/Messenger)};
+\node[decision, below=0.55cm of b1] (b2) {2. 0-Token Banglish Pre-Filter\\VIPs, Lexicon \& Muted Groups};
+\node[cloudstep, below=0.55cm of b2] (b3) {3. Few-Shot Urgency Scoring\\Decision 1 / Gemma 4 31B};
+\node[decision, below=0.55cm of b3] (b4) {4. Urgency Threshold Check\\Break Silence on High / Urgent};
+\node[stepbox, below=0.55cm of b4] (b5) {5. Deduplicate \& Reinforce\\Log UID + Precision/Recall};
+
+% Column 3: Health Guard & Scheduler Flow
+\node[stepbox, below=0.55cm of h3] (c1) {1. 20s Camera Tick +\\APScheduler Alarm Daemon};
+\node[stepbox, below=0.55cm of c1] (c2) {2. Presence Verification\\MediaPipe Face or OS Input};
+\node[decision, below=0.55cm of c2] (c3) {3. Lease \& Break Evaluation\\2-Min Absence Locks Bio Lease};
+\node[decision, below=0.55cm of c3] (c4) {4. 60-Min Screen or Due Task\\Trigger Intervention Event};
+\node[stepbox, below=0.55cm of c4] (c5) {5. Persistent Loud Follow-Up\\Repeat Until Break / Dismiss};
+
+% Unified Output Bar
+\node[outbar, below=0.8cm of b5] (out) {\textbf{Unified Bilingual Audio, Display \& Investor Telemetry Engine}\\Normal Volume for Routine Replies $\mid$ \texttt{pycaw} 90\% Loud Emergency Mode + Mic Lock + Token / Precision Audit Log};
+
+% Vertical Arrows
+\draw[arrow] (a1) -- (a2); \draw[arrow] (a2) -- (a3); \draw[arrow] (a3) -- (a4); \draw[arrow] (a4) -- (a5);
+\draw[arrow] (b1) -- (b2); \draw[arrow] (b2) -- (b3); \draw[arrow] (b3) -- (b4); \draw[arrow] (b4) -- (b5);
+\draw[arrow] (c1) -- (c2); \draw[arrow] (c2) -- (c3); \draw[arrow] (c3) -- (c4); \draw[arrow] (c4) -- (c5);
+
+% Convergence Arrows
+\draw[arrow] (a5.south) -- (out.north -| a5.south);
+\draw[arrow] (b5.south) -- (out.north);
+\draw[arrow] (c5.south) -- (out.north -| c5.south);
+
+\end{tikzpicture}%
+}
+\caption{Three concurrent asynchronous pipelines uniting active desktop assistance, Banglish notification triage, and presence-locked security.}
+\end{figure}
+
+\subsection{Eight Mandatory Reliability, Privacy, Hardware \& Safety Invariants}
+
+\begin{safeguard}{Non-Negotiable Engineering Rules}
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Zero-VRAM CPU Perception (No CUDA Context Thrashing):} Run wake-word, VAD, biometrics, multilingual embeddings, and TTS inside shared CPU \texttt{onnxruntime} sessions so the RTX 3050's 4\,GB VRAM never suffers multi-process CUDA OOM alongside Windows 11 and IDEs.
+    \item \textbf{Single Camera \& Screen Bus Owner:} One dedicated manager owns webcam \texttt{0} in RAM (serving the 1-Hour Health Guard and on-demand Face Auth), paired with on-demand \texttt{mss} active-window capture with zero unencrypted disk writes.
+    \item \textbf{Silero VAD \& Audio Feedback Lock:} Neural \texttt{Silero VAD} replaces brittle static silence timers against laptop fan noise, while microphone capture locks during TTS playback plus a 400\,ms cooldown---even at 90\% emergency speaker volume.
+    \item \textbf{Presence-Backed Biometric Session Lease:} Level 0 read-only queries run immediately with zero friction; Level 1/2 actions verify voice + face once and grant a \textbf{15-minute session lease} that stays active while you remain at your desk and auto-locks after 2 minutes of verified absence.
+    \item \textbf{Secret-Targeted Sanitization (Zero Math Corruption):} Local regex scrubbing masks strictly high-risk secrets (\texttt{OTP}s, API keys, passwords, card/account numbers) before free cloud calls without masking ordinary expense numbers or contact first names needed by \texttt{PydanticAI} tool schemas.
+    \item \textbf{Dynamic In-Process MCP Tool Routing:} Core tools execute inside one Python process via an MCP-compliant registry that injects only the 3--5 intent-relevant tool schemas per prompt, saving $\sim$500\,MB RAM and protecting free-tier Tokens-Per-Minute (TPM) limits.
+    \item \textbf{Ban-Safe Messaging \& Permanent Gmail Access:} Never run Selenium, Playwright, or unofficial bots on WhatsApp or Messenger. Intercept alerts legally via Windows \texttt{UserNotificationListener}, dispatch replies via official OS deep links with confirmation, and access Gmail via 16-digit App Password over SSL IMAP/SMTP.
+    \item \textbf{3-Level Autonomy Policy:} Level 0 (Queries \& screen explanation) executes automatically; Level 1 (Launching apps, logging BDT expenses, saving memories) executes with audit logging; Level 2 (Sending emails/messages, initiating calls, closing unsaved apps, deleting data) requires explicit confirmation.
+\end{enumerate}
+\end{safeguard}
+
+\newpage
+% ==============================================================================
+\section{Banglish-Native Hybrid 3-Tier Local Memory Architecture}
+% ==============================================================================
+
+In Bangladesh, real work and personal coordination happen in code-switched \textbf{Romanized Banglish} (\textit{``Bhai kal 5pm er moddhe 4500 tk invoice pathay diyen''}). Pure English embeddings (\texttt{all-MiniLM-L6-v2}) fail on Romanized Bangla and exact proper nouns (\textit{bKash, Nagad, Bdjobs}). A.I.V.E.R.A. solves this 100\% locally on your 512\,GB SSD behind a clean \texttt{MemoryStore} repository interface using \textbf{Hybrid Reciprocal Rank Fusion (RRF)}: combining \texttt{sqlite-vec} semantic vectors (\texttt{multilingual-e5-small} ONNX) with \texttt{SQLite FTS5} BM25 keyword search and structured WAL tables in under \textbf{15\,ms}.
+
+\subsection{Figure 3: Hybrid 3-Tier Memory Lifecycle \& Nightly Compaction}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    innode/.style={rectangle, rounded corners=4pt, draw=navy, fill=lightgray, thick, align=center, minimum width=9.8cm, minimum height=0.95cm, font=\footnotesize},
+    tier1/.style={rectangle, rounded corners=4pt, draw=teal, fill=tealbg, thick, align=center, minimum width=4.6cm, minimum height=1.7cm, font=\footnotesize},
+    tier2/.style={rectangle, rounded corners=4pt, draw=purpleborder, fill=purplebg, thick, align=center, minimum width=4.6cm, minimum height=1.7cm, font=\footnotesize},
+    tier3/.style={rectangle, rounded corners=4pt, draw=navy, fill=lightgray, thick, align=center, minimum width=4.6cm, minimum height=1.7cm, font=\footnotesize},
+    llmnode/.style={rectangle, rounded corners=4pt, draw=amberborder, fill=amberbg, thick, align=center, minimum width=11.4cm, minimum height=1.2cm, font=\footnotesize},
+    compnode/.style={rectangle, rounded corners=4pt, draw=greenborder, fill=greenbg, thick, align=center, minimum width=11.4cm, minimum height=0.9cm, font=\footnotesize},
+    arrow/.style={->, >={Stealth[length=2.3mm]}, thick, color=slate},
+    writearrow/.style={->, >={Stealth[length=2.3mm]}, thick, dashed, color=purpleborder},
+    maintarrow/.style={->, >={Stealth[length=2.3mm]}, thick, dashed, color=greenborder}
+]
+
+% Top Input
+\node[innode] (query) {\textbf{1. Verified Utterance, Banglish Toast or Screen Context}\\Groq/Local Whisper Speech, WebSocket Text, or On-Demand Window Snapshot};
+
+% Three Memory Tiers
+\node[tier1, below=0.85cm of query] (t1) {\textbf{Tier 1: Working Memory}\\(16\,GB System RAM)\\Rolling 15-Turn Buffer +\\Active Window Context};
+\node[tier2, left=0.45cm of t1] (t2) {\textbf{Tier 2: Hybrid Recall}\\(\texttt{sqlite-vec} + \texttt{FTS5} on SSD)\\\texttt{multilingual-e5-small} + BM25\\RRF Top 5 Banglish/EN Hits};
+\node[tier3, right=0.45cm of t1] (t3) {\textbf{Tier 3: Structured Ledger}\\(\texttt{SQLite} WAL on 512\,GB SSD)\\BDT Ledger, Alarms, Contacts,\\Banglish Lexicon \& Cache};
+
+% Cognitive Node
+\node[llmnode, below=0.9cm of t1] (brain) {\textbf{4. Context-Enriched Cognitive Reasoning (\texttt{LiteLLM} + \texttt{PydanticAI} Gateway)}\\Receives Secret-Scrubbed Query + RAM Buffer + Hybrid RRF Memories + Exact SQLite Facts\\Produces Natural EN/Banglish Reply \& Extracts Distilled Long-Term Facts};
+
+% Nightly Compactor Node
+\node[compnode, below=0.7cm of brain] (compactor) {\textbf{6. Automated Nightly Memory Compactor (Zero-Bloat Scalability)}\\Consolidates Duplicate Daily Logs into Crisp Summaries \& Prunes Expired Search Cache};
+
+% Read Arrows
+\draw[arrow] (query.south) -- (t2.north);
+\draw[arrow] (query.south) -- (t1.north);
+\draw[arrow] (query.south) -- (t3.north);
+
+\draw[arrow] (t2.south) -- (brain.north -| t2.south);
+\draw[arrow] (t1.south) -- (brain.north);
+\draw[arrow] (t3.south) -- (brain.north -| t3.south);
+
+% Write-Back Loop
+\draw[writearrow] (brain.west) to[out=180,in=180,looseness=1.15] node[left, align=right, font=\scriptsize\color{purpleborder}] {\textbf{5. Auto-Memorize}\\Vector + FTS5\\Offline Index} (t2.west);
+
+% Compactor Maintenance Loop
+\draw[maintarrow] (compactor.east) to[out=0,in=0,looseness=1.15] node[right, align=left, font=\scriptsize\color{greenborder}] {\textbf{Nightly}\\Compact \&\\Vacuum} (t3.east);
+
+\end{tikzpicture}%
+}
+\caption{Three-tier local memory combining multilingual vectors, BM25 keyword search, and nightly compaction.}
+\end{figure}
+
+\begin{memorynote}{Why \texttt{SQLite} + \texttt{sqlite-vec} + \texttt{FTS5} + \texttt{multilingual-e5} Wins}
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{True Banglish \& Proper-Noun Precision:} \texttt{FTS5} catches exact Romanized Banglish tokens, dates, and names (\textit{``bKash''}, \textit{``Rahim''}, \textit{``Bdjobs''}), while \texttt{multilingual-e5-small} ($\sim$110\,MB quantized ONNX) captures cross-lingual meaning across English and Bangla at zero API cost.
+    \item \textbf{Single-File Portability:} Stores structured ledgers, lexical indexes, and embeddings inside one local SSD file ($<$500\,MB for five years of daily work) with effortless encrypted backups.
+    \item \textbf{SaaS Repository Swap:} Wrapping all queries inside \texttt{MemoryStore} allows B2B cloud deployments to switch cleanly to multi-tenant \texttt{PostgreSQL} + \texttt{pgvector} + full-text search without rewriting agent logic.
+\end{itemize}
+\end{memorynote}
+
+\subsection{Unified Local Data Stores Overview}
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}l l l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Data Store} & \textbf{Engine} & \textbf{Used By} & \textbf{Stored Information \& Purpose} \\
+\midrule
+\textbf{Working Context} & System RAM & Features 5, 6, 7 & Rolling 15-turn buffer plus active window title/clipboard snapshot for pronoun and screen resolution. \\
+\textbf{Hybrid Memory} & \texttt{sqlite-vec} + \texttt{FTS5} & Features 5, 6, 9 & Multilingual vectors + BM25 index of past chats, preferences, project context, and compacted life facts. \\
+\textbf{Contacts \& VIPs} & \texttt{SQLite} (SSD) & Features 10--12 & Names, Banglish aliases, emails, phone/WhatsApp handles, priority tiers (\texttt{muted} to \texttt{emergency}), and scores. \\
+\textbf{Urgency \& Lexicon} & \texttt{SQLite} (SSD) & Feature 11 & Banglish/EN urgency lexicon (\textit{urgent, arjent, bhai, OTP, hospital}) plus manual feedback pairs for precision tracking. \\
+\textbf{Notification Log} & \texttt{SQLite} (SSD) & Feature 10 & Unique message hashes/UIDs, source platforms, timestamps, and announcement flags to prevent duplicates. \\
+\textbf{Financial Ledger} & \texttt{SQLite} (SSD) & Feature 13 & Deterministic BDT expenses, income, categories, notes, and monthly budget warning thresholds. \\
+\textbf{Scheduled Alarms} & \texttt{SQLite} (SSD) & Feature 13 & Reboot-proof reminder titles, due timestamps, urgency levels, and pending/dismissed state. \\
+\textbf{Telemetry \& Cache} & \texttt{SQLite} (SSD) & Features 1, 5, 9 & 6-hour web search cache, end-to-end latency, prompt/completion tokens, daily cost equivalencies, and audit logs. \\
+\bottomrule
+\end{tabularx}
+\caption{Unified on-device data stores powering A.I.V.E.R.A.'s cross-lingual memory, executive workflows, and startup unit-economics telemetry.}
+\end{table}
+
+% ==============================================================================
+\section{Detailed Feature-by-Feature Plan (13 Modular Capabilities)}
+% ==============================================================================
+
+Every capability sits cleanly behind the headless \texttt{FastAPI} core, Event Bus, and \texttt{FastMCP} tool interface so you can build incrementally at \textbf{\$0.00} and package your strongest workflows into a commercial startup product.
+
+% ------------------------------------------------------------------------------
+\subsection{Feature 1: Headless FastAPI Core, Event Bus, Dynamic FastMCP Host \& Telemetry}
+% ------------------------------------------------------------------------------
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Objective:} Establish a SaaS-ready micro-kernel that decouples local OS sensors/UIs from reasoning while preventing multi-process RAM bloat and token waste.
+    \item \textbf{Free Tools \& Standards:} Local \texttt{FastAPI} (REST + WebSockets), Python \texttt{asyncio} Pub/Sub Event Bus, in-process \texttt{FastMCP} registry + external MCP client, and \texttt{SQLite} telemetry.
+    \item \textbf{Detailed Design:}
+    \begin{enumerate}[leftmargin=1.4em]
+        \item \textbf{API-First Headless Daemon:} Runs core reasoning as a local \texttt{FastAPI} service (\texttt{127.0.0.1}). Voice clients, CLI consoles, future \texttt{Tauri} desktop GUIs, and mobile companions connect as interchangeable WebSocket clients.
+        \item \textbf{Dynamic In-Process FastMCP Host:} Built-in capabilities register inside a single Python process (saving $\sim$500\,MB RAM over spawning 5 subprocesses) and dynamically expose only the 3--5 intent-relevant MCP tool schemas per turn to conserve free-tier TPM quotas, while supporting external JSON-RPC MCP servers (GitHub, Calendar, SaaS) via configuration.
+        \item \textbf{Autonomy Policy \& Investor Telemetry:} Enforces the 3-level confirmation gate and logs latency, alert precision/recall, and exact token usage per command from Day 1.
+    \end{enumerate}
+    \item \textbf{Verification Criteria:} Voice and WebSocket commands dynamically load only relevant MCP tools, execute cleanly, and write complete latency/token rows to SQLite.
+\end{itemize}
+
+% ------------------------------------------------------------------------------
+\subsection{Feature 2: Bilingual Audio Hub, Silero VAD, Banglish STT \& Neural Speech}
+% ------------------------------------------------------------------------------
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Objective:} Deliver an always-on, fan-noise-resilient voice interface that accurately transcribes and speaks both English and Banglish/Bangla with emergency volume override.
+    \item \textbf{Free Tools \& Models:} \texttt{openWakeWord}, \texttt{Silero VAD}, Groq Free \texttt{whisper-large-v3-turbo} + local \texttt{faster-whisper} (\texttt{int8}), \texttt{kokoro-onnx} + \texttt{edge-tts} (\texttt{bn-BD-NabanitaNeural}) + \texttt{piper-tts}, and \texttt{pycaw}.
+    \item \textbf{Detailed Design:}
+    \begin{enumerate}[leftmargin=1.4em]
+        \item \textbf{Wake Word + Neural Endpointing:} Streams 16\,kHz mono audio in 80\,ms chunks to \texttt{openWakeWord} (\textit{``Hey Aivera''}), handing active speech to \texttt{Silero VAD} so laptop fan noise never prevents clean speech termination.
+        \item \textbf{Banglish-Conditioned Hybrid STT:} Sends captured speech first to Groq's free \texttt{whisper-large-v3-turbo} conditioned with a Banglish/tech vocabulary prompt ($<$300\,ms latency, high accuracy on South Asian accents and code-switching), failing over automatically to local CPU \texttt{faster-whisper} when offline or private.
+        \item \textbf{Bilingual TTS \& 90\% Loud Mode:} Speaks English via local \texttt{kokoro-onnx} and Bangla/Banglish alerts via free neural \texttt{bn-BD} voices (\texttt{piper-tts} offline fallback). Urgent alerts save current Windows volume via \texttt{pycaw}, unmute speakers, boost to 90\%, play the alert, and restore prior volume.
+        \item \textbf{Self-Trigger Lock \& Silent Console:} Mutes mic capture during TTS playback plus a 400\,ms cooldown, alongside an always-ready typed WebSocket console.
+    \end{enumerate}
+    \item \textbf{Verification Criteria:} Spoken Banglish and English transcribe accurately under fan noise, urgent alerts boost/restore volume, and TTS never self-triggers the microphone.
+\end{itemize}
+
+% ------------------------------------------------------------------------------
+\subsection{Feature 3: Presence-Leased Dual-Factor Biometric Gate (0-VRAM Voice + Face)}
+% ------------------------------------------------------------------------------
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Objective:} Protect private data, finances, and external communications with zero VRAM overhead and zero repetitive per-question friction.
+    \item \textbf{Free Tools \& Models:} Shared CPU \texttt{onnxruntime} running ECAPA-TDNN speaker embeddings and \texttt{InsightFace} (ArcFace ONNX) facial embeddings.
+    \item \textbf{Detailed Design:}
+    \begin{enumerate}[leftmargin=1.4em]
+        \item \textbf{One-Time Local Enrollment:} Captures five spoken phrases and five webcam angles, storing encrypted L2-normalized reference embeddings on SSD.
+        \item \textbf{Autonomy-Tiered Session Lease:} Level 0 queries bypass biometrics for instant response. Level 1/2 commands run parallel CPU voice ($\ge 0.68$) + face ($\ge 0.55$) matching in $<$80\,ms (with dark-room voice-only fallback $\ge 0.78$) and issue a \textbf{15-minute authenticated session lease}.
+        \item \textbf{Walk-Away Auto-Lock:} The session lease refreshes passively while Feature 4 confirms desk presence and revokes immediately after 2 minutes of verified absence.
+    \end{enumerate}
+    \item \textbf{Verification Criteria:} Authorized sessions run smoothly for 15 minutes while stepping away locks Level 1/2 access and unauthorized speakers/recordings are rejected.
+\end{itemize}
+
+% ------------------------------------------------------------------------------
+\subsection{Feature 4: Shared Camera Manager \& 1-Hour Screen Health Guard}
+% ------------------------------------------------------------------------------
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Objective:} Prevent eye strain and dehydration while powering walk-away biometric locking without webcam conflicts or GPU drain.
+    \item \textbf{Free Tools \& Models:} \texttt{OpenCV}, \texttt{MediaPipe} BlazeFace (CPU), and Windows \texttt{GetLastInputInfo}.
+    \item \textbf{Detailed Design:}
+    \begin{enumerate}[leftmargin=1.4em]
+        \item \textbf{Singleton Frame Bus:} Owns webcam \texttt{0} exclusively in a single background thread, sampling one RAM-only frame every 20 seconds (or on demand for Feature 3) with zero disk writes.
+        \item \textbf{Presence \& Continuity Tracking:} Increments continuous work time when BlazeFace sees your face or OS input occurred within 60 seconds; 120 seconds of verified absence resets the break timer and revokes active biometric leases.
+        \item \textbf{Persistent Health Intervention:} Reaching 60 continuous minutes triggers a 90\%-volume reminder to stand, walk for 2 minutes, and hydrate, repeating every 15 minutes until verified absence resets the timer.
+    \end{enumerate}
+    \item \textbf{Verification Criteria:} 60 minutes of continuous presence triggers the loud prompt and a 2-minute walk-away resets both the health timer and biometric session lease.
+\end{itemize}
+
+% ------------------------------------------------------------------------------
+\subsection{Feature 5: Provider-Agnostic Orchestrator, Banglish Normalizer \& Secret-Safe Gateway}
+% ------------------------------------------------------------------------------
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Objective:} Deliver structured multilingual reasoning across free cloud APIs with zero vendor lock-in, automatic failover, and secret protection that never breaks tool math.
+    \item \textbf{Free Tools \& Models:} \texttt{LiteLLM}, \texttt{PydanticAI}, targeted regex secret scrubber, Google AI Studio Free Tier (\texttt{Gemma 4 31B}, \texttt{Decision 1}, \texttt{3.5 Flash-Lite}, \texttt{4 Hydrogen}, \texttt{3.8 Flash}), Groq Free, and on-demand local \texttt{Qwen 3B} (\texttt{llama.cpp}).
+    \item \textbf{Detailed Design:}
+    \begin{enumerate}[leftmargin=1.4em]
+        \item \textbf{High-Headroom Routing:} Dialogue, Banglish normalization, and compaction use \texttt{Gemma 4 31B} (14,400 RPD); notification triage uses \texttt{Gemini Decision 1} (10,000 RPD); tool/intent selection uses \texttt{3.5 Flash-Lite} (500 RPD); multimodal screen vision and executive drafting use \texttt{Gemini 4 Hydrogen} / \texttt{3.8 Flash}.
+        \item \textbf{Secret-Targeted Sanitizer:} Redacts OTPs, passwords, API tokens, and bank/card numbers locally prior to cloud calls while leaving harmless quantities and first names intact for accurate \texttt{PydanticAI} tool validation.
+        \item \textbf{Zero-Downtime Cascading Failover:} Any HTTP 429 or timeout automatically fails over via \texttt{LiteLLM} to Groq's free tier or an on-demand local \texttt{Qwen 3B} GGUF model.
+    \end{enumerate}
+    \item \textbf{Verification Criteria:} Banglish and English commands validate against strict Pydantic schemas, redact secrets cleanly, and survive simulated 429 outages.
+\end{itemize}
+
+% ------------------------------------------------------------------------------
+\subsection{Feature 6: Banglish-Native Hybrid 3-Tier Conversation Memory}
+% ------------------------------------------------------------------------------
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Objective:} Permanently remember preferences, contacts, projects, and Banglish/English history on SSD with $<15$\,ms semantic + keyword recall.
+    \item \textbf{Free Tools \& Models:} \texttt{MemoryStore} interface backed by \texttt{SQLite} WAL + \texttt{sqlite-vec} + \texttt{SQLite FTS5} and local CPU \texttt{multilingual-e5-small} (\texttt{int8} ONNX).
+    \item \textbf{Detailed Design:}
+    \begin{enumerate}[leftmargin=1.4em]
+        \item \textbf{Working Buffer (RAM):} Retains the last 15 turns plus active window metadata for effortless follow-up pronoun resolution (\textit{``Reply to him''}, \textit{``Save the second link''}).
+        \item \textbf{Hybrid RRF Indexing \& Injection:} Distilled facts are indexed in both \texttt{sqlite-vec} and \texttt{FTS5}. Every turn fuses top semantic and exact Banglish/English keyword hits via Reciprocal Rank Fusion in $<15$\,ms.
+        \item \textbf{Explicit Controls \& Nightly Compaction:} Supports \textit{``Remember that...''} / \textit{``Forget what I just said''} and runs a nightly \texttt{Gemma 4 31B} pass to merge duplicates and keep recall sharp over years.
+    \end{enumerate}
+    \item \textbf{Verification Criteria:} Facts stated in Banglish or English are accurately recalled across sessions using either exact keywords or paraphrased questions.
+\end{itemize}
+
+% ------------------------------------------------------------------------------
+\subsection{Feature 7: Active Screen, Clipboard \& Window Context Intelligence}
+% ------------------------------------------------------------------------------
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Objective:} Give A.I.V.E.R.A. real-time visual and textual awareness of what you are actively working on so it acts as a true modern desktop co-pilot at \$0 cost.
+    \item \textbf{Free Tools \& Models:} \texttt{mss} (ultra-fast RAM screen capture), \texttt{pygetwindow} / Windows UI Automation, \texttt{pyperclip}, and multimodal \texttt{Gemini 4 Hydrogen} / \texttt{3.8 Flash}.
+    \item \textbf{Detailed Design:}
+    \begin{enumerate}[leftmargin=1.4em]
+        \item \textbf{Zero-Cost Text First, Vision On-Demand:} Reads active window title and highlighted/clipboard text at zero vision token cost first; captures a compressed in-memory \texttt{mss} screenshot only on visual prompts (\textit{``Explain this error on my screen''}, \textit{``Summarize this PDF''}, \textit{``Draft a reply to this chat''}).
+        \item \textbf{Privacy-Safe Ephemeral Capture:} Never records background screen history like invasive recall tools; captures occur strictly on explicit user command, pass through secret scrubbing, and discard from RAM immediately after inference.
+    \end{enumerate}
+    \item \textbf{Verification Criteria:} Asking \textit{``What is causing the bug on my screen?''} or \textit{``Summarize what I have open''} captures the active window in RAM and returns an accurate contextual answer.
+\end{itemize}
+
+% ------------------------------------------------------------------------------
+\subsection{Feature 8: Windows OS \& Application Controller (In-Process FastMCP)}
+% ------------------------------------------------------------------------------
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Objective:} Launch, focus, or gracefully close installed Windows software instantaneously on voice or text command with zero cloud token waste.
+    \item \textbf{Free Tools \& Models:} Native Windows shell launchers, \texttt{psutil}, \texttt{pywin32} (\texttt{WM\_CLOSE}), and local Start Menu indexing inside the \texttt{FastMCP} host.
+    \item \textbf{Detailed Design:}
+    \begin{enumerate}[leftmargin=1.4em]
+        \item \textbf{Automatic App Discovery:} Indexes system and user Start Menu shortcuts on startup (and on \textit{``Refresh apps''}) into a fuzzy local alias table (\textit{``VS Code''}, \textit{``Chrome''}, \textit{``WhatsApp''}).
+        \item \textbf{Safe Lifecycle Control:} Launches apps in milliseconds and sends graceful \texttt{WM\_CLOSE} signals before process termination so editors prompt to save unsaved files.
+    \end{enumerate}
+    \item \textbf{Verification Criteria:} Voice and typed commands launch, focus, and safely close desktop software in under one second offline.
+\end{itemize}
+
+% ------------------------------------------------------------------------------
+\subsection{Feature 9: Resilient Live Internet Intelligence (Jobs, Movies \& Research)}
+% ------------------------------------------------------------------------------
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Objective:} Search the live web for Dhaka software vacancies, market research, and tailored recommendations with local caching and zero-cost search failover.
+    \item \textbf{Free Tools \& Models:} 6-hour \texttt{SQLite} cache, \texttt{Tavily} Free API (1,000/mo), \texttt{DuckDuckGo} / \texttt{SearXNG} fallback, and \texttt{Gemini 4 Hydrogen} / \texttt{3.8 Flash}.
+    \item \textbf{Detailed Design:}
+    \begin{enumerate}[leftmargin=1.4em]
+        \item \textbf{Cache-First Multi-Backend Search:} Serves repeat queries from the 6-hour SQLite cache; misses query Tavily first and fail over seamlessly to DuckDuckGo/SearXNG when monthly credits run low.
+        \item \textbf{Structured Opportunity \& Research Synthesis:} Combines memorized skills (Feature 6) with portals (Bdjobs, LinkedIn, company career pages) to return structured \textbf{Company, Role, Stack, Mode, Deadline, and Direct URL}, alongside general research and media recommendations.
+    \end{enumerate}
+    \item \textbf{Verification Criteria:} Live Dhaka job and research queries return verified URLs, repeat queries hit SQLite cache, and disabling Tavily triggers automatic fallback search.
+\end{itemize}
+
+% ------------------------------------------------------------------------------
+\subsection{Feature 10: Unified Multi-Channel Notification Watcher}
+% ------------------------------------------------------------------------------
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Objective:} Watch Gmail, WhatsApp, and Messenger continuously in the background and surface critical English, Bangla, or Banglish items aloud with zero account-ban risk.
+    \item \textbf{Free Tools \& Models:} SSL Gmail IMAP (16-digit App Password) and Windows 11 \texttt{UserNotificationListener} (\texttt{winrt} notification API).
+    \item \textbf{Detailed Design:}
+    \begin{enumerate}[leftmargin=1.4em]
+        \item \textbf{Gmail IMAP Poller:} Polls unread inbox headers/snippets every 45 seconds over encrypted IMAP, deduplicating via unique message UIDs in SQLite.
+        \item \textbf{Ban-Safe Windows Toast Interceptor:} Subscribes natively to Windows notifications from WhatsApp Desktop, Messenger, Slack, or Phone Link, capturing platform, sender, and Banglish/English text previews in real time.
+        \item \textbf{Attention-Firewall Breakthrough:} Feeds every incoming alert into Feature 11; only \texttt{HIGH} or \texttt{EMERGENCY} items break silence via 90\%-volume bilingual voice announcement.
+    \end{enumerate}
+    \item \textbf{Verification Criteria:} Test Gmail, WhatsApp, and Messenger messages in both Banglish and English intercept cleanly and announce without duplicates.
+\end{itemize}
+
+% ------------------------------------------------------------------------------
+\subsection{Feature 11: Banglish-Aware Adaptive Urgency Learner (Attention Firewall)}
+% ------------------------------------------------------------------------------
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Objective:} Act as an executive secretary that shields your deep work from noise while guaranteeing you never miss a client fire, family emergency, or deadline.
+    \item \textbf{Free Tools \& Models:} Local \texttt{SQLite} VIP/lexicon tables and high-RPM few-shot scoring via \texttt{Gemini Decision 1} / \texttt{Gemma 4 31B}.
+    \item \textbf{Detailed Design:}
+    \begin{enumerate}[leftmargin=1.4em]
+        \item \textbf{Layer 1 --- Zero-Token Banglish \& VIP Filter:} Instantly elevates VIP contacts and bilingual emergency triggers (\textit{``emergency'', ``urgent'', ``arjent'', ``hospital'', ``interview'', ``deadline'', ``ajke'', ``ekhon'', ``OTP'', ``payment''}) while dropping muted groups at zero API cost.
+        \item \textbf{Layer 2 --- Contextual Few-Shot Scoring:} Ambiguous senders are scored by high-headroom free models injected with sender history and your 8 most recent manual urgency corrections.
+        \item \textbf{Layer 3 --- Conversational Reinforcement:} Saying \textit{``Always treat [Name] as emergency''} or \textit{``Mute [Group]''} updates SQLite weights immediately and logs precision/recall telemetry.
+    \end{enumerate}
+    \item \textbf{Verification Criteria:} Romanized Banglish urgent messages (\textit{``Bhai client ekhon call dite bolse, arjent''}) score \texttt{HIGH}/\texttt{EMERGENCY} and adapt immediately after user feedback.
+\end{itemize}
+
+% ------------------------------------------------------------------------------
+\subsection{Feature 12: Assisted Bilingual Communication Sender (Email, Messages \& Calls)}
+% ------------------------------------------------------------------------------
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Objective:} Draft and dispatch replies in natural Banglish, Bangla, or formal English across Email, WhatsApp, Messenger, and Phone Link with strict anti-mistake confirmation.
+    \item \textbf{Free Tools \& Models:} Encrypted Gmail SMTP, SQLite contacts directory, and official Windows protocol handlers (\texttt{whatsapp://send}, \texttt{tel:}, Messenger links) via \texttt{FastMCP}.
+    \item \textbf{Detailed Design:}
+    \begin{enumerate}[leftmargin=1.4em]
+        \item \textbf{Tone-Matched Bilingual Drafting:} Resolves contacts locally and uses \texttt{Gemini 4 Hydrogen} / \texttt{3.8 Flash} to draft either crisp professional English emails or natural Banglish WhatsApp replies (\textit{``Tell Rahim bhai I'm sending the invoice by 5 PM''}).
+        \item \textbf{Mandatory Confirmation Gate (Level 2 Autonomy):} Reads back recipient, channel, and drafted message, pausing until you explicitly confirm (\textit{``Confirm send''}).
+        \item \textbf{Safe Dispatch:} Dispatches emails over SSL SMTP, opens pre-filled WhatsApp/Messenger chats via official OS deep links, and initiates calls via Windows Phone Link (\texttt{tel:}).
+    \end{enumerate}
+    \item \textbf{Verification Criteria:} Outgoing Banglish and English drafts pause for explicit confirmation and dispatch cleanly without third-party bot risk.
+\end{itemize}
+
+% ------------------------------------------------------------------------------
+\subsection{Feature 13: Banglish Money Manager \& Reboot-Proof Loud Reminder Scheduler}
+% ------------------------------------------------------------------------------
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Objective:} Log BDT income/expenses in natural Banglish or English with exact SQLite arithmetic, and fire persistent loud alarms so critical commitments are never missed.
+    \item \textbf{Free Tools \& Models:} Deterministic \texttt{SQLite} ledger, persistent \texttt{APScheduler} daemon, and \texttt{pycaw} 90\% speaker override via \texttt{FastMCP}.
+    \item \textbf{Detailed Design:}
+    \begin{enumerate}[leftmargin=1.4em]
+        \item \textbf{Bilingual Conversational Bookkeeping:} Extracts structured amounts and categories from Banglish or English (\textit{``Lunch e 450 taka khoroch hoise''}, \textit{``Set food budget to 8,000 tk''}), computes exact totals via SQLite SQL queries (never LLM mental math), and warns proactively at 80\% category budget usage.
+        \item \textbf{Reboot-Proof Persistent Alarms:} Stores reminders in SQLite so they survive reboots. Due obligations unmute speakers to 90\% and repeat every 3 minutes until you say \textit{``Dismiss reminder''}.
+    \end{enumerate}
+    \item \textbf{Verification Criteria:} Banglish expense logs compute exact SQLite balances, 80\% warnings trigger automatically, and scheduled reminders survive system restarts.
+\end{itemize}
+
+\newpage
+% ==============================================================================
+\section{Step-by-Step Zero-Budget Build Roadmap (8-Week Execution)}
+% ==============================================================================
+
+To avoid scope creep while building solo, A.I.V.E.R.A. is constructed in \textbf{four 2-week incremental phases}. Every phase produces a usable, testable upgrade:
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Phase} & \textbf{Features} & \textbf{Core Milestone Built} & \textbf{Immediate Usable Outcome} \\
+\midrule
+\textbf{Phase 1} (Wks 1--2) & 1, 2, 5, 6 & Headless \texttt{FastAPI} core, \texttt{LiteLLM} failover, Hybrid Banglish Memory (\texttt{sqlite-vec} + \texttt{FTS5}), Silero VAD + Groq/Local Whisper + Bilingual TTS. & Working voice \& console Banglish/EN assistant with permanent SSD recall and \$0 telemetry. \\
+\textbf{Phase 2} (Wks 3--4) & 10, 11, 12 & \textbf{The Startup Wedge:} Gmail + \texttt{winrt} WhatsApp/Messenger watcher, Banglish Urgency Learner, 90\% Loud Breakthrough, Confirmed Sender. & Full AI Executive Secretary \& Attention Firewall ready for daily dogfooding and beta testers. \\
+\textbf{Phase 3} (Wks 5--6) & 7, 8, 13 & Active Screen/Clipboard Context (\texttt{mss} + multimodal Gemini), Windows App Controller, BDT Ledger \& Reboot-Proof Loud Alarms. & True screen-aware desktop co-pilot managing apps, daily finances, and unmissable deadlines. \\
+\textbf{Phase 4} (Wks 7--8) & 3, 4, 9 & 0-VRAM Biometric 15-Min Presence Lease, 1-Hr Health Guard, Live Job/Research Search + \texttt{Tauri} tray wrapper \& 30-day metrics report. & Complete personal platform + investor-ready telemetry deck for grant/accelerator applications. \\
+\bottomrule
+\end{tabularx}
+\caption{Incremental zero-budget build sequence prioritizing the core kernel and commercial startup wedge first.}
+\end{table}
+
+% ==============================================================================
+\section{Startup Business Model, Role Replacement \& Hybrid SaaS Scale-Up}
+% ==============================================================================
+
+\subsection{Commercial Positioning \& Human Work Roles Replaced}
+
+Generic ``all-in-one voice toys'' struggle to monetize, whereas AI agents that \textbf{replace or multiply paid human coordination labor} command strong recurring SaaS revenue. By mastering \textbf{Banglish + WhatsApp/Messenger/Email + Desktop Context}, A.I.V.E.R.A. directly targets three real job functions:
+
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Personal Assistant / Executive Secretary (Primary Prosumer Wedge):} Replaces $\sim$80\% of a 20,000--50,000\,BDT/mo local PA (or \$500--\$2,000/mo global virtual assistant) for founders, agency owners, doctors, lawyers, and senior freelancers---filtering noisy Banglish/English chats, interrupting only for true emergencies, drafting replies, and tracking budgets/deadlines privately for \textbf{1,000--2,500\,BDT/mo (\$10--\$25/mo)}.
+    \item \textbf{Client Coordinator \& Front-Desk Follow-Up Executive (B2B Scale Wedge):} In SMEs, software agencies, clinics, and F-commerce businesses (15,000--35,000\,BDT/mo payroll per coordinator), A.I.V.E.R.A.'s funded B2B tier connects to official WhatsApp Business and Messenger APIs to triage Banglish leads 24/7, prepare quotes, log payments, and escalate urgent buyers---letting \textbf{1 operator run a 4-person desk}.
+    \item \textbf{Junior Operations \& Research Analyst:} Automates active screen/document summarization, portal/tender monitoring, expense bookkeeping, and daily executive briefings.
+\end{enumerate}
+
+\subsection{Local-First $\rightarrow$ Hybrid Desktop SaaS $\rightarrow$ B2B Cloud Evolution}
+
+Like modern AI leaders (\textbf{Cursor}, \textbf{Raycast}, \textbf{Granola}), A.I.V.E.R.A. monetizes as a recurring \textbf{SaaS business} while keeping OS-native capabilities inside a lightweight local edge client:
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Architecture Layer} & \textbf{Stage 1: \$0 Local MVP (Today)} & \textbf{Stage 2: Prosumer Hybrid SaaS (Grant / Pre-Seed)} & \textbf{Stage 3: B2B Team Platform (Seed / Venture)} \\
+\midrule
+Client \& OS Edge & Local Python CLI / Tray + \texttt{winrt} Toasts, \texttt{pycaw} \& \texttt{mss} & Code-Signed \textbf{Tauri} Desktop App (Win/Mac) + Mobile Companion Push Sync & Enterprise Edge Agent + Web Admin Console \& Role Permissions \\
+Cloud Control Plane & None (\$0.00 infra; user laptop runs everything) & Thin Cloud (\texttt{Supabase} / Cloudflare): Auth, bKash/Stripe Billing \& Managed LLM Proxy & Multi-Tenant Cloud Workers (\texttt{FastAPI} + Redis Queue + SLA Monitoring) \\
+LLM \& Speech Gateway & Free AI Studio + Groq Free (BYOK) + Local Fallbacks & Metered Paid \texttt{Gemini} / \texttt{Groq} API via A.I.V.E.R.A. Cloud Proxy (zero user API keys) & Enterprise Vertex AI / Dedicated Endpoints + Fine-Tuned Banglish Routers \\
+Memory \& Data & Local \texttt{SQLite} + \texttt{sqlite-vec} + \texttt{FTS5} on SSD & Local-First Encrypted SSD + Optional E2EE Cloud Backup Sync & Managed Multi-Tenant \texttt{PostgreSQL} + \texttt{pgvector} + Team Knowledge Graph \\
+Messaging Channels & Personal \texttt{winrt} Toasts + Gmail App Password + Deep Links & Same Ban-Safe Personal Edge + Verified Google/Microsoft OAuth & Official \textbf{WhatsApp Business Cloud API}, Meta Graph API \& Slack Webhooks (24/7 server-side) \\
+Revenue Model & \$0.00 (Founder + 30--50 Beta Power Users) & Freemium $\rightarrow$ \textbf{1,000--2,500\,BDT/mo} (\$10--\$25/mo Pro PA) & \textbf{\$49--\$199/team/mo} B2B Operations \& Lead Desk \\
+\bottomrule
+\end{tabularx}
+\caption{Realistic zero-rewrite evolution from \$0 single-laptop MVP to Hybrid Desktop SaaS and 24/7 B2B cloud automation.}
+\end{table}
+
+\begin{grantbox}{Grant, Cloud Credit \& Investor Readiness Checklist}
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Verifiable Unit Economics:} Built-in SQLite telemetry proves exact token cost per active user/day, end-to-end voice latency, and Banglish urgency-filter precision/recall from Day 1.
+    \item \textbf{Retention-First Validation:} Onboarding 30--50 external Bangladeshi founders, freelancers, and executives onto the Phase 2 \textbf{Banglish Attention Firewall} provides live daily-active-user (DAU) proof alongside technical telemetry---matching selection criteria for \textbf{Bangladesh's iDEA Project}, \textbf{Startup Bangladesh}, \textbf{Google for Startups Cloud Program}, and \textbf{Microsoft for Startups Founders Hub}.
+\end{itemize}
+\end{grantbox}
+
+\end{document}
