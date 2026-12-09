@@ -1,11 +1,15 @@
 """Built-in Day 5 MCP tools: persistent Banglish/EN memory & local Dhaka time."""
 
 from datetime import datetime, timedelta, timezone
+from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
 from aivera.core.autonomy import AutonomyLevel
 from aivera.mcp.host import MCPToolHost, RegisteredTool
 from aivera.memory.store import MemoryStore
+
+if TYPE_CHECKING:
+    from aivera.brain.learning import BanglishLearningEngine
 
 
 def _dhaka_now() -> datetime:
@@ -16,8 +20,12 @@ def _dhaka_now() -> datetime:
         return datetime.now(timezone(timedelta(hours=6), name="Asia/Dhaka"))
 
 
-def register_core_tools(host: MCPToolHost, memory_store: MemoryStore) -> None:
-    """Register foundational memory and system tools inside the in-process MCP host."""
+def register_core_tools(
+    host: MCPToolHost,
+    memory_store: MemoryStore,
+    learning_engine: "BanglishLearningEngine | None" = None,
+) -> None:
+    """Register foundational memory, Banglish learning, and system tools."""
 
     def remember_fact(
         content: str,
@@ -124,7 +132,44 @@ def register_core_tools(host: MCPToolHost, memory_store: MemoryStore) -> None:
             },
             handler=get_current_time,
             autonomy_level=AutonomyLevel.LEVEL_0_READ_ONLY,
-            tags=("core", "time", "date", "today", "ajke", "koyta", "clock"),
+            tags=("core", "time", "date", "today", "ajke", "koyta", "koita", "clock"),
         )
     )
+
+    if learning_engine is not None:
+        def teach_banglish(
+            phrase: str,
+            meaning: str,
+            canonical: str = "",
+            intent_hint: str = "",
+        ) -> str:
+            """Permanently teach A.I.V.E.R.A. a Banglish word, spelling variant, or slang meaning."""
+            status = learning_engine.teach_term(
+                variant=phrase,
+                meaning=meaning,
+                canonical=canonical,
+                intent_hint=intent_hint,
+                verified=True,
+            )
+            return f"Learned Banglish phrase '{phrase}' -> '{meaning}' (status={status})."
+
+        host.register(
+            RegisteredTool(
+                name="teach_banglish",
+                description="Save a Banglish word, slang phrase, or phonetic variant and its meaning permanently.",
+                parameters={
+                    "type": "object",
+                    "properties": {
+                        "phrase": {"type": "string", "description": "The Banglish word or phrase."},
+                        "meaning": {"type": "string", "description": "What the phrase means in English/Banglish."},
+                        "canonical": {"type": "string", "description": "Optional standard Banglish spelling."},
+                        "intent_hint": {"type": "string", "description": "Optional intent hint (e.g. urgent_alert, casual_low, time_query)."},
+                    },
+                    "required": ["phrase", "meaning"],
+                },
+                handler=teach_banglish,
+                autonomy_level=AutonomyLevel.LEVEL_1_LOCAL_AUDIT,
+                tags=("teach", "learn", "banglish", "slang", "mane", "meaning", "shabdo"),
+            )
+        )
 

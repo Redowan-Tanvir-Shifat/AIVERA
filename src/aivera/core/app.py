@@ -4,8 +4,10 @@ from contextlib import asynccontextmanager
 from typing import Any
 from uuid import uuid4
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from pydantic import BaseModel
 
 from aivera import __version__
+from aivera.brain.learning import BanglishLearningEngine
 from aivera.brain.orchestrator import BrainOrchestrator
 from aivera.core.autonomy import AutonomyLevel
 from aivera.core.config import Settings, get_settings
@@ -27,7 +29,7 @@ def create_app(
 ) -> FastAPI:
     """Build and configure the headless A.I.V.E.R.A. FastAPI application."""
     cfg = settings or get_settings()
-    cfg.aivera_data_dir.mkdir(parents=True, exist_ok=True)
+    cfg.ensure_dirs()
 
     bus = EventBus()
     db = LocalDatabase(cfg.db_path)
@@ -36,14 +38,16 @@ def create_app(
     working_memory = WorkingMemory(max_turns=cfg.aivera_working_memory_turns)
     memory_store: MemoryStore = HybridSQLiteMemoryStore(db, embedder or MultilingualEmbedder())
     compactor = MemoryCompactor(db, memory_store)
+    learning_engine = BanglishLearningEngine(db, cfg.models_dir, cfg.banglish_dataset_path)
     mcp_host = MCPToolHost(telemetry)
-    register_core_tools(mcp_host, memory_store)
+    register_core_tools(mcp_host, memory_store, learning_engine=learning_engine)
     brain = BrainOrchestrator(
         cfg,
         working_memory,
         telemetry,
         memory_store=memory_store,
         mcp_host=mcp_host,
+        learning_engine=learning_engine,
     )
 
     @asynccontextmanager
@@ -55,10 +59,12 @@ def create_app(
         app.state.sanitizer = sanitizer
         app.state.working_memory = working_memory
         app.state.memory_store = memory_store
+        app.state.learning_engine = learning_engine
         app.state.mcp_host = mcp_host
         app.state.brain = brain
         await bus.publish(Event(topic="system.started", payload={"version": __version__}))
         yield
+        await brain.flush_learning()
         await bus.publish(Event(topic="system.stopping", payload={}))
 
     app = FastAPI(
@@ -74,6 +80,7 @@ def create_app(
     app.state.sanitizer = sanitizer
     app.state.working_memory = working_memory
     app.state.memory_store = memory_store
+    app.state.learning_engine = learning_engine
     app.state.mcp_host = mcp_host
     app.state.brain = brain
 
@@ -117,6 +124,29 @@ def create_app(
             "remaining_memories": report.remaining_memories,
             "latency_ms": report.latency_ms,
         }
+
+    class TeachRequest(BaseModel):
+        phrase: str
+        meaning: str
+        canonical: str = ""
+        intent_hint: str = ""
+
+    @app.get("/learning/stats")
+    async def learning_stats() -> dict[str, Any]:
+        """Expose Combined Banglish Learning Engine metrics & local ms speed."""
+        return learning_engine.stats()
+
+    @app.post("/learning/teach")
+    async def learning_teach(req: TeachRequest) -> dict[str, Any]:
+        """Directly teach A.I.V.E.R.A. a verified Banglish word or phrase."""
+        status = learning_engine.teach_term(
+            variant=req.phrase,
+            meaning=req.meaning,
+            canonical=req.canonical,
+            intent_hint=req.intent_hint,
+            verified=True,
+        )
+        return {"status": status, "phrase": req.phrase, "meaning": req.meaning}
 
     @app.get("/mcp/tools")
     async def mcp_tools() -> dict[str, Any]:
@@ -164,6 +194,7 @@ def create_app(
                     event_id=event.event_id,
                     pipeline="command",
                     confirmed=bool(data.get("confirmed", False)),
+                    redacted_count=sanitized.redacted_count,
                 )
 
                 await websocket.send_json(
@@ -178,6 +209,7 @@ def create_app(
                         "tools_used": result.tools_used,
                         "confirmation_required": result.confirmation_required,
                         "redacted_count": sanitized.redacted_count,
+                        "preprocess_ms": result.preprocess_ms,
                         "latency_ms": result.latency_ms,
                         "tokens": {
                             "prompt": result.prompt_tokens,

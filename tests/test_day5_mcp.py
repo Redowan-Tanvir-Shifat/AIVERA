@@ -126,7 +126,7 @@ def test_brain_executes_mcp_tool_call_and_replies_via_websocket(tmp_path: Path) 
     with patch("aivera.brain.orchestrator.litellm.acompletion", side_effect=fake_acompletion):
         with TestClient(app) as client:
             tools_res = client.get("/mcp/tools").json()
-            assert len(tools_res["tools"]) == 4
+            assert len(tools_res["tools"]) >= 4
 
             with client.websocket_connect("/ws/console") as ws:
                 ws.receive_json()

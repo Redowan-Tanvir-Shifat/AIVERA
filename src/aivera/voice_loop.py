@@ -6,6 +6,7 @@ from uuid import uuid4
 from rich.console import Console
 from rich.panel import Panel
 
+from aivera.brain.learning import BanglishLearningEngine
 from aivera.brain.orchestrator import BrainOrchestrator
 from aivera.core.config import Settings, get_settings
 from aivera.core.sanitizer import SecretSanitizer
@@ -30,14 +31,16 @@ async def run_voice_assistant(settings: Settings | None = None, single_turn: boo
     telemetry = TelemetryService(db)
     sanitizer = SecretSanitizer()
     store = HybridSQLiteMemoryStore(db, MultilingualEmbedder())
+    learning_engine = BanglishLearningEngine(db, cfg.models_dir, cfg.banglish_dataset_path)
     mcp_host = MCPToolHost(telemetry)
-    register_core_tools(mcp_host, store)
+    register_core_tools(mcp_host, store, learning_engine=learning_engine)
     brain = BrainOrchestrator(
         cfg,
         WorkingMemory(cfg.aivera_working_memory_turns),
         telemetry,
         memory_store=store,
         mcp_host=mcp_host,
+        learning_engine=learning_engine,
     )
 
     feedback_lock = AudioFeedbackLock(cooldown_ms=400)

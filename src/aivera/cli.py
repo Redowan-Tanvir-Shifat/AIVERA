@@ -85,14 +85,32 @@ def run_compaction(base_url: str) -> None:
     )
 
 
+def render_learning(base_url: str) -> None:
+    """Fetch and display Combined Banglish Learning Engine status & speed."""
+    data = httpx.get(f"{base_url}/learning/stats", timeout=3.0).json()
+    table = Table(title="Combined Banglish Learning Engine (4 Local Buckets)")
+    table.add_column("Learning Bucket / Metric", style="cyan")
+    table.add_column("Value", style="green")
+    table.add_row("1. Verified Banglish Words & Phrases", str(data["verified_banglish_terms"]))
+    table.add_row("   Candidate Slang (Waiting 2nd Use)", str(data["candidate_terms"]))
+    table.add_row("2. Mistake & Correction Rules", str(data["learned_corrections"]))
+    table.add_row("3. Golden Banglish FTS5 Examples", str(data["golden_fts_examples"]))
+    table.add_row("   Fine-Tune Dataset (.jsonl rows)", str(data["jsonl_dataset_rows"]))
+    table.add_row("4. Local CPU Classifier Updates", str(data["classifier_online_updates"]))
+    table.add_row("Avg Local Pre-Process Speed", f"{data['avg_preprocess_ms']} ms")
+    console.print(table)
+
+
 def format_reply_panel(reply: dict[str, Any]) -> Panel:
     """Format a structured WebSocket reply for terminal display."""
     lang = str(reply.get("language", "en")).upper()
     model = reply.get("model", "unknown")
     latency = reply.get("latency_ms", 0.0)
+    prep_ms = reply.get("preprocess_ms")
+    prep_str = f" (local {prep_ms} ms)" if prep_ms is not None else ""
     tools = reply.get("tools_used") or []
     tools_str = f" | Tools: {', '.join(tools)}" if tools else ""
-    subtitle = f"[{lang}] {model} | {latency} ms{tools_str}"
+    subtitle = f"[{lang}] {model} | {latency} ms{prep_str}{tools_str}"
 
     body = str(reply.get("text", ""))
     if reply.get("confirmation_required"):
@@ -111,7 +129,7 @@ async def run_console(host: str, port: int) -> None:
             "[bold cyan]A.I.V.E.R.A. Bilingual Console[/bold cyan]\n"
             "Type in [green]English[/green] or [green]Banglish[/green] "
             "(e.g. 'Amar favorite editor VS Code eta mone rakho').\n"
-            "Commands: [yellow]/stats[/yellow]  [yellow]/tools[/yellow]  "
+            "Commands: [yellow]/stats[/yellow]  [yellow]/learn[/yellow]  [yellow]/tools[/yellow]  "
             "[yellow]/compact[/yellow]  [yellow]/confirm[/yellow]  [yellow]/exit[/yellow]",
             border_style="blue",
         )
@@ -138,6 +156,9 @@ async def run_console(host: str, port: int) -> None:
                 break
             if text.lower() == "/stats":
                 render_stats(base_url)
+                continue
+            if text.lower() == "/learn":
+                render_learning(base_url)
                 continue
             if text.lower() == "/tools":
                 render_tools(base_url)

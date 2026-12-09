@@ -15,7 +15,8 @@ venv/
 *.pem
 *.key
 
-# Local Data, Databases & Models
+# Local Data Center, Databases & Models (NEVER push to GitHub)
+Data_Center/
 data/
 *.db
 *.db-wal
@@ -24,6 +25,7 @@ data/
 *.onnx
 *.bin
 *.gguf
+*.joblib
 
 # IDE & OS
 .vscode/
