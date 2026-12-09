@@ -3,23 +3,33 @@
 import asyncio
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import numpy as np
+
 from aivera.edge.audio import AudioFeedbackLock
-from aivera.edge.tts import BilingualSpeechEngine, WindowsVolumeController
+from aivera.edge.tts import BilingualSpeechEngine, WindowsVolumeController, apply_commander_dsp
 
 
 def test_tts_selects_correct_voice_and_locks_mic() -> None:
     lock = AudioFeedbackLock(cooldown_ms=100)
-    tts = BilingualSpeechEngine(feedback_lock=lock)
+    tts = BilingualSpeechEngine(feedback_lock=lock, voice_style="commander")
 
-    assert tts.select_voice("bn") == "bn-BD-NabanitaNeural"
-    assert tts.select_voice("en") == "en-US-AriaNeural"
-    assert tts.select_voice("banglish") == "en-US-AriaNeural"
+    assert tts.select_voice("bn") == "bn-BD-PradeepNeural"
+    assert tts.select_voice("en") == "en-US-DavisNeural"
+    assert tts.select_voice("banglish") == "en-US-DavisNeural"
 
-    with patch.object(tts, "_play_with_fallback", new=AsyncMock(return_value="edge-tts:en-US-AriaNeural")):
+    with patch.object(tts, "_play_with_fallback", new=AsyncMock(return_value="edge-tts:en-US-DavisNeural")):
         provider = asyncio.run(tts.speak("Hello Tanvir!", language="en"))
 
-    assert provider == "edge-tts:en-US-AriaNeural"
+    assert provider == "edge-tts:en-US-DavisNeural"
     assert lock.is_muted()  # Still inside 100ms tail cooldown immediately after speak()
+
+
+def test_commander_dsp_preserves_shape_without_clipping() -> None:
+    tone = (0.8 * np.sin(np.linspace(0, 20 * np.pi, 4800))).astype(np.float32)
+    processed = apply_commander_dsp(tone, sample_rate=24_000)
+    assert processed.shape == tone.shape
+    assert processed.dtype == np.float32
+    assert float(np.max(np.abs(processed))) <= 0.985
 
 
 def test_tts_falls_back_to_offline_sapi_when_edge_fails() -> None:

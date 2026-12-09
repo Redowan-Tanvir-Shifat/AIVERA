@@ -110,3 +110,45 @@ def test_brain_injects_recalled_memories_into_prompt(tmp_path: Path) -> None:
 
     assert any("Full-Stack Engineer in Dhaka" in block for block in captured_system_blocks)
 
+
+def test_auto_memorize_replaces_stale_fact_and_persists_habit(tmp_path: Path) -> None:
+    import asyncio
+
+    cfg = Settings(aivera_data_dir=tmp_path, gemini_api_key="test-key", groq_api_key="")
+    embedder = DeterministicTestEmbedder()
+    app = create_app(cfg, embedder=embedder)
+
+    app.state.memory_store.remember("User name is Ridwan.", category="contact")
+
+    async def fake_acompletion(**kwargs):
+        return SimpleNamespace(
+            model="gemini-flash-latest",
+            choices=[
+                SimpleNamespace(
+                    message=SimpleNamespace(
+                        content=(
+                            '{"reply": "Understood, Redowan. I will keep updates concise.", '
+                            '"language": "en", "intent": "preference", '
+                            '"memory_facts": ['
+                            '{"fact": "User name is Redowan.", "category": "contact", "replaces": "Ridwan"}, '
+                            '{"fact": "User prefers concise updates.", "category": "habit", "replaces": ""}'
+                            ']}'
+                        )
+                    )
+                )
+            ],
+            usage=SimpleNamespace(prompt_tokens=40, completion_tokens=25),
+        )
+
+    with patch("aivera.brain.orchestrator.litellm.acompletion", side_effect=fake_acompletion):
+        async def _run():
+            await app.state.brain.think("s1", "My name is Redowan, keep updates concise.", "ev1")
+            await app.state.brain.flush_learning()
+
+        asyncio.run(_run())
+
+    core = [m.content for m in app.state.memory_store.list_core(limit=10)]
+    assert "User name is Redowan." in core
+    assert "User prefers concise updates." in core
+    assert "User name is Ridwan." not in core
+

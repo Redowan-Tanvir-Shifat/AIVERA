@@ -41,6 +41,10 @@ class MemoryStore(ABC):
         """Retrieve top_k relevant memories via hybrid semantic + lexical search."""
 
     @abstractmethod
+    def list_core(self, limit: int = 5) -> list[MemoryItem]:
+        """Return core identity, habit, and preference memories to guide every turn."""
+
+    @abstractmethod
     def forget(self, memory_id: int) -> bool:
         """Delete a memory by ID."""
 
@@ -83,6 +87,27 @@ class HybridSQLiteMemoryStore(MemoryStore):
         importance: int = 1,
     ) -> MemoryItem:
         clean = content.strip()
+        with self.db.connect() as conn:
+            existing = conn.execute(
+                """
+                SELECT id, content, category, language, importance, created_at
+                FROM memories
+                WHERE LOWER(content) = LOWER(?)
+                LIMIT 1
+                """,
+                (clean,),
+            ).fetchone()
+            if existing is not None:
+                return MemoryItem(
+                    id=int(existing["id"]),
+                    content=str(existing["content"]),
+                    category=str(existing["category"]),
+                    language=str(existing["language"]),
+                    importance=int(existing["importance"]),
+                    score=1.0,
+                    created_at=str(existing["created_at"]),
+                )
+
         vec = self.embedder.embed_passage(clean)
         vec_bytes = _serialize_f32(vec)
 
@@ -196,6 +221,32 @@ class HybridSQLiteMemoryStore(MemoryStore):
                 )
             )
         return results
+
+    def list_core(self, limit: int = 5) -> list[MemoryItem]:
+        """Return core identity, habit, and preference memories to guide every turn."""
+        with self.db.connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT id, content, category, language, importance, created_at
+                FROM memories
+                WHERE category IN ('contact', 'habit', 'preference')
+                ORDER BY importance DESC, id DESC
+                LIMIT ?
+                """,
+                (limit,),
+            ).fetchall()
+        return [
+            MemoryItem(
+                id=int(r["id"]),
+                content=str(r["content"]),
+                category=str(r["category"]),
+                language=str(r["language"]),
+                importance=int(r["importance"]),
+                score=1.0,
+                created_at=str(r["created_at"]),
+            )
+            for r in rows
+        ]
 
     def forget(self, memory_id: int) -> bool:
         with self.db.connect() as conn:

@@ -15,6 +15,20 @@ from aivera.memory.database import LocalDatabase
 from aivera.memory.working import WorkingMemory
 
 
+def test_parse_structured_strips_prose_before_fenced_json(tmp_path: Path) -> None:
+    cfg = Settings(aivera_data_dir=tmp_path)
+    db = LocalDatabase(cfg.db_path)
+    brain = BrainOrchestrator(cfg, WorkingMemory(5), TelemetryService(db))
+    messy = (
+        'Hey! Ready to help. ```json {"reply": "Hey! Ready to help.", '
+        '"language": "en", "intent": "greeting", "correction_meaning": "", "new_banglish": []} ```'
+    )
+    parsed = brain._parse_structured(messy)
+    assert parsed.reply == "Hey! Ready to help."
+    assert "```json" not in parsed.reply
+    assert '"intent"' not in parsed.reply
+
+
 def _fake_litellm_response(content: str, model: str, p_tok: int = 40, c_tok: int = 18):
     return SimpleNamespace(
         model=model,

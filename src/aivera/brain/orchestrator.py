@@ -30,14 +30,20 @@ Core capabilities & style:
 - You are fluent in English, Bangla, and Romanized Banglish (code-switched Bangla + English, e.g. "Bhai ajke budget koto?", "kal 5pm er moddhe pathay diyen").
 - Speech-to-text transcripts may occasionally contain phonetic Devanagari or Bengali approximations of Banglish; interpret the phonetic meaning naturally and always reply in clean English or Romanized Banglish.
 - Reply in the same language/style the user uses (if they write in Banglish, reply naturally in clear Banglish; if English, reply in crisp English).
+- English Speaking Persona & Tone: Speak in a calm, noble, deeply authoritative cybernetic Commander tone (measured, resolute, dignified, with quiet strength—similar in cadence and gravitas to a heroic Cybertronian leader). Avoid casual slang, filler ("Hey!", "Sure thing!"), or emojis in English replies; use clear, deliberate sentences suited for spoken delivery.
 - Be concise, practical, and helpful. Never invent facts or pretend you executed an external action if no tool ran.
 - When a provided tool (e.g. get_current_time, remember_fact, recall_memories, teach_banglish) can answer or fulfill the request, ALWAYS call the tool first instead of saying "one second" or guessing. If a Pre-fetched Live Tool Result is already given in system context, use it directly without calling that tool again.
+- Continuous Learning & Auto-Memory: Whenever the user shares ANY lasting personal fact, name/spelling correction, preference, habit, project, schedule, or behavioral rule, automatically record it in "memory_facts" (even if they did not say "remember"). Always act in accordance with memorized user preferences and habits.
 - Once all needed tool calls are done, respond ONLY with valid JSON matching this schema:
-  {"reply": "<your response>", "language": "en"|"banglish"|"bn", "intent": "<short_intent_tag>", "correction_meaning": "<optional: if user corrected your previous mistake, what their previous message actually meant, else empty>", "new_banglish": [{"term": "<optional new banglish slang>", "canonical": "<standard form>", "meaning": "<english meaning>"}]}
+  {"reply": "<your response>", "language": "en"|"banglish"|"bn", "intent": "<short_intent_tag>", "correction_meaning": "<optional: if user corrected your previous mistake, what their previous message actually meant, else empty>", "new_banglish": [{"term": "<optional new banglish slang>", "canonical": "<standard form>", "meaning": "<english meaning>"}], "memory_facts": [{"fact": "<optional concise fact/preference/habit learned from this turn>", "category": "contact|preference|habit|project|general", "replaces": "<optional old wrong keyword/phrase to remove if corrected>"}]}
 """
 
 _MUTATION_CUE_RE = re.compile(
     r"\b(?:remember|save|mone|rakho|raikho|rekho|forget|delete|remove|bhule|muche|muccho|teach|mane|means)\b",
+    re.IGNORECASE,
+)
+_BARE_CALL_RE = re.compile(
+    r"^\s*(?:hey\s+|hi\s+|hello\s+)?aivera[.!?]*\s*$",
     re.IGNORECASE,
 )
 
@@ -57,6 +63,7 @@ class BrainResponse(BaseModel):
     confirmation_required: bool = False
     correction_meaning: str = ""
     new_banglish: list[dict[str, str]] = Field(default_factory=list)
+    memory_facts: list[dict[str, str]] = Field(default_factory=list)
 
 
 class BrainOrchestrator:
@@ -118,6 +125,18 @@ class BrainOrchestrator:
         redacted_count: int = 0,
     ) -> BrainResponse:
         """Run context-enriched reasoning with <3 ms Banglish cheat-sheet & predictive pre-fetch."""
+        if _BARE_CALL_RE.match(user_text):
+            self.working_memory.add_message(session_id, "user", user_text)
+            reply_text = "Systems are online. I am listening. State your command."
+            self.working_memory.add_message(session_id, "assistant", reply_text)
+            return BrainResponse(
+                reply=reply_text,
+                language="en",
+                intent="wake_ack",
+                model_used="local-instant",
+                latency_ms=0.5,
+            )
+
         models = self._candidate_models()
         if not models:
             return BrainResponse(
@@ -148,15 +167,26 @@ class BrainOrchestrator:
             if prep.cheat_sheet:
                 messages.append({"role": "system", "content": prep.cheat_sheet})
 
-        # 2. Hybrid RAG long-term memory injection
+        # 2. Hybrid RAG long-term memory + core habits/identity injection
         if self.memory_store is not None:
+            core_mems = self.memory_store.list_core(limit=5)
             recalled = self.memory_store.recall(user_text, top_k=5)
-            if recalled:
-                mem_lines = "\n".join(f"- [{m.category}] {m.content}" for m in recalled)
+            seen_ids: set[int] = set()
+            merged_mems = []
+            for m in (*core_mems, *recalled):
+                if m.id not in seen_ids:
+                    seen_ids.add(m.id)
+                    merged_mems.append(m)
+            if merged_mems:
+                mem_lines = "\n".join(f"- [{m.category}] {m.content}" for m in merged_mems)
                 messages.append(
                     {
                         "role": "system",
-                        "content": f"Relevant long-term memories about the user:\n{mem_lines}",
+                        "content": (
+                            "Memorized facts, preferences & habits about the user "
+                            "(always act accordingly):\n"
+                            f"{mem_lines}"
+                        ),
                     }
                 )
 
@@ -206,7 +236,8 @@ class BrainOrchestrator:
                     "messages": list(messages),
                     "temperature": 0.3,
                     "max_tokens": self.settings.aivera_max_tokens,
-                    "timeout": 12.0,
+                    "timeout": 7.0,
+                    "num_retries": 0,
                 }
                 if tool_schemas:
                     call_kwargs["tools"] = tool_schemas
@@ -266,7 +297,8 @@ class BrainOrchestrator:
                         messages=convo,
                         temperature=0.3,
                         max_tokens=self.settings.aivera_max_tokens,
-                        timeout=12.0,
+                        timeout=7.0,
+                        num_retries=0,
                     )
                     f_usage = getattr(followup, "usage", None)
                     total_prompt_tokens += int(getattr(f_usage, "prompt_tokens", 0) or 0)
@@ -298,26 +330,43 @@ class BrainOrchestrator:
                     )
                 )
 
-                # 4. Non-blocking background post-reply learning (0.0 ms added wait time!)
-                if self.learning_engine is not None and not confirmation_required:
+                # 4. Non-blocking background post-reply learning + auto-memorization (0.0 ms added wait!)
+                if not confirmation_required and (
+                    self.learning_engine is not None
+                    or (self.memory_store is not None and parsed.memory_facts)
+                ):
                     resolved_intent = (
                         parsed.intent
                         if parsed.intent != "general_chat"
                         else (predicted_intent if intent_conf >= 0.72 else "general_chat")
                     )
-                    task = asyncio.create_task(
-                        asyncio.to_thread(
-                            self.learning_engine.learn_from_turn,
-                            user_text,
-                            previous_user_text,
-                            parsed.reply,
-                            parsed.language,
-                            resolved_intent,
-                            parsed.correction_meaning,
-                            parsed.new_banglish,
-                            redacted_count,
-                        )
-                    )
+
+                    def _persist_turn() -> None:
+                        if self.memory_store is not None and parsed.memory_facts:
+                            for item in parsed.memory_facts:
+                                replaces = item.get("replaces", "").strip()
+                                if replaces:
+                                    self.memory_store.forget_matching(replaces)
+                                fact_text = item.get("fact", "").strip()
+                                if fact_text:
+                                    self.memory_store.remember(
+                                        fact_text,
+                                        category=item.get("category") or "general",
+                                        language=parsed.language,
+                                    )
+                        if self.learning_engine is not None:
+                            self.learning_engine.learn_from_turn(
+                                user_text,
+                                previous_user_text,
+                                parsed.reply,
+                                parsed.language,
+                                resolved_intent,
+                                parsed.correction_meaning,
+                                parsed.new_banglish,
+                                redacted_count,
+                            )
+
+                    task = asyncio.create_task(asyncio.to_thread(_persist_turn))
                     self._bg_tasks.add(task)
                     task.add_done_callback(self._bg_tasks.discard)
 
@@ -334,6 +383,7 @@ class BrainOrchestrator:
                     confirmation_required=confirmation_required,
                     correction_meaning=parsed.correction_meaning,
                     new_banglish=parsed.new_banglish,
+                    memory_facts=parsed.memory_facts,
                 )
             except Exception as exc:  # Fail over to next provider on 429, timeout, or API error
                 last_error = exc
@@ -359,14 +409,21 @@ class BrainOrchestrator:
         )
 
     def _parse_structured(self, raw: str) -> BrainResponse:
-        """Parse JSON output into BrainResponse, falling back cleanly to plain text."""
+        """Extract JSON object anywhere in model output so raw JSON never leaks to UI/TTS."""
         text = raw.strip()
-        if text.startswith("```"):
-            text = text.strip("`")
-            if text.startswith("json"):
-                text = text[4:].strip()
+        candidate = text
+
+        # Extract fenced ```json ... ``` block if model added prose before/after it
+        fenced = re.search(r"```(?:json)?\s*(\{.*\})\s*```", text, flags=re.S | re.IGNORECASE)
+        if fenced:
+            candidate = fenced.group(1).strip()
+        elif not text.startswith("{"):
+            brace_match = re.search(r"(\{.*\})", text, flags=re.S)
+            if brace_match:
+                candidate = brace_match.group(1).strip()
+
         try:
-            data = json.loads(text)
+            data = json.loads(candidate)
             raw_terms = data.get("new_banglish")
             clean_terms: list[dict[str, str]] = []
             if isinstance(raw_terms, list):
@@ -379,6 +436,18 @@ class BrainOrchestrator:
                                 "meaning": str(item["meaning"]),
                             }
                         )
+            raw_facts = data.get("memory_facts")
+            clean_facts: list[dict[str, str]] = []
+            if isinstance(raw_facts, list):
+                for item in raw_facts[:5]:
+                    if isinstance(item, dict) and item.get("fact"):
+                        clean_facts.append(
+                            {
+                                "fact": str(item["fact"]).strip(),
+                                "category": str(item.get("category") or "general").strip(),
+                                "replaces": str(item.get("replaces") or "").strip(),
+                            }
+                        )
             return BrainResponse(
                 reply=str(data.get("reply") or text),
                 language=data.get("language", "en")
@@ -387,6 +456,12 @@ class BrainOrchestrator:
                 intent=str(data.get("intent") or "general_chat"),
                 correction_meaning=str(data.get("correction_meaning") or ""),
                 new_banglish=clean_terms,
+                memory_facts=clean_facts,
             )
         except Exception:
-            return BrainResponse(reply=raw.strip() or "I received an empty response.", language="en")
+            # Strip any leftover fenced JSON if malformed
+            cleaned_prose = re.sub(r"```(?:json)?\s*\{.*?\}\s*```", "", text, flags=re.S).strip()
+            return BrainResponse(
+                reply=cleaned_prose or "I received an empty response.",
+                language="en",
+            )

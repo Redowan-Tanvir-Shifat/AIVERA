@@ -25,18 +25,18 @@ This is our clean, simple roadmap from **$0.00 Personal Assistant** to **Startup
 
 ---
 
-## Step 3: Futuristic Floating HUD + Smart Security Gate *(NEXT ⏭️)*
-* **What it does:** Gives A.I.V.E.R.A. a sleek **J.A.R.V.I.S.-style floating interface** on part of your screen.
+## Step 3: Futuristic Floating HUD + Smart Security Gate *(DONE ✅)*
+* **What it does:** Gives A.I.V.E.R.A. a sleek **J.A.R.V.I.S.-style floating interface** on the bottom-right of your screen.
 * **How it works:**
-  * Laptop stays clean while idle
-  * When you say the wake phrase, A.I.V.E.R.A. checks **your Voice + Face** (or **Voice + Secret Passphrase** in a dark room)
-  * **If it's you:** The futuristic HUD fades in on the corner of your screen and greets you
-  * **If it's NOT you:** It politely denies access and immediately goes back to sleep
-  * Auto-locks and hides when you walk away for 2 minutes
+  * Laptop stays clean (lives quietly in the Windows System Tray while idle)
+  * When you say **"Wake up AIVERA"**, A.I.V.E.R.A. checks **your Voice + Face** (or **Voice + `"Its me AIVERA"`** in a dark room)
+  * **If it's you:** The futuristic dark-glass HUD fades in on the bottom-right with an animated neural orb and greets you
+  * **If it's NOT you:** It flashes `ACCESS DENIED`, speaks politely, and immediately goes back to sleep
+  * Say **"Now sleep AIVERA"** (or click Sleep) to hide it back to the tray
 
 ---
 
-## Step 4: Attention Firewall (Gmail, WhatsApp & Messenger)
+## Step 4: Attention Firewall (Gmail, WhatsApp & Messenger) *(NEXT ⏭️)*
 * **What it does:** Acts like a real human secretary so you can focus without missing emergencies.
 * **How it works:**
   * Watches Gmail + Windows notifications (WhatsApp / Messenger) safely with zero ban risk

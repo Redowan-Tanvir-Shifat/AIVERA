@@ -53,3 +53,20 @@ def test_stt_fails_over_to_local_faster_whisper_on_429(tmp_path: Path) -> None:
     assert res.text == "Offline local transcription"
     assert res.provider == "faster-whisper-local"
 
+
+def test_stt_flags_non_english_voice_as_not_english() -> None:
+    stt = BanglishSpeechToText(Settings(groq_api_key="test-groq"), english_only=True)
+    wav = pcm16_to_wav_bytes(b"\x00\x00" * 1600)
+
+    mock_resp = SimpleNamespace(
+        status_code=200,
+        raise_for_status=lambda: None,
+        json=lambda: {"text": "আমি ভাত খাবো", "language": "bengali"},
+    )
+    with patch("aivera.edge.stt.httpx.AsyncClient.post", new=AsyncMock(return_value=mock_resp)):
+        res = asyncio.run(stt.transcribe(wav))
+
+    assert res.is_english is False
+    assert res.language == "bengali"
+
+

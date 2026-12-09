@@ -67,6 +67,31 @@ class WindowsVolumeController:
                     pass
 
 
+def apply_commander_dsp(pcm: np.ndarray, sample_rate: int) -> np.ndarray:
+    """Apply deep baritone chest resonance + subtle cyber-commander timbre (<5 ms CPU)."""
+    if pcm.size == 0:
+        return pcm
+    # 1. Warm sub-bass/chest body via gentle 1-pole low-pass boost (~250 Hz weight)
+    alpha = min(0.95, max(0.05, (2.0 * np.pi * 240.0) / (sample_rate + 2.0 * np.pi * 240.0)))
+    low = np.empty_like(pcm)
+    acc = 0.0
+    for idx, sample in enumerate(pcm):
+        acc += alpha * (float(sample) - acc)
+        low[idx] = acc
+    warmed = pcm + (0.28 * low)
+
+    # 2. Subtle 4.2 ms metallic commander resonance (16% wet)
+    delay_samples = max(1, int(0.0042 * sample_rate))
+    delayed = np.zeros_like(warmed)
+    if warmed.size > delay_samples:
+        delayed[delay_samples:] = warmed[:-delay_samples]
+    blended = (0.84 * warmed) + (0.16 * delayed)
+    peak = float(np.max(np.abs(blended)))
+    if peak > 0.98:
+        blended = blended * (0.98 / peak)
+    return blended.astype(np.float32)
+
+
 class BilingualSpeechEngine:
     """Speaks English and Bangla/Banglish via edge-tts with offline SAPI5 fallback."""
 
@@ -74,13 +99,15 @@ class BilingualSpeechEngine:
         self,
         feedback_lock: AudioFeedbackLock | None = None,
         volume_controller: WindowsVolumeController | None = None,
-        en_voice: str = "en-US-AriaNeural",
-        bn_voice: str = "bn-BD-NabanitaNeural",
+        en_voice: str = "en-US-DavisNeural",
+        bn_voice: str = "bn-BD-PradeepNeural",
+        voice_style: str = "commander",
     ) -> None:
         self.feedback_lock = feedback_lock or AudioFeedbackLock()
         self.volume_controller = volume_controller or WindowsVolumeController()
         self.en_voice = en_voice
         self.bn_voice = bn_voice
+        self.voice_style = voice_style
 
     def select_voice(self, language: str) -> str:
         """Pick neural voice matching reply language ('bn' uses bn-BD, 'en'/'banglish' use en-US)."""
@@ -111,6 +138,9 @@ class BilingualSpeechEngine:
             mp3_bytes = await self._synthesize_edge_tts(text, voice)
             pcm, rate = _decode_mp3_to_pcm(mp3_bytes)
             if len(pcm) > 0:
+                if self.voice_style == "commander":
+                    pcm = apply_commander_dsp(pcm, rate)
+
                 def _play_sync() -> None:
                     sd.play(pcm, samplerate=rate)
                     sd.wait()
@@ -126,7 +156,10 @@ class BilingualSpeechEngine:
     async def _synthesize_edge_tts(self, text: str, voice: str) -> bytes:
         import edge_tts
 
-        communicate = edge_tts.Communicate(text, voice)
+        if self.voice_style == "commander":
+            communicate = edge_tts.Communicate(text, voice, rate="-14%", pitch="-18Hz")
+        else:
+            communicate = edge_tts.Communicate(text, voice)
         buf = io.BytesIO()
         async for chunk in communicate.stream():
             if chunk["type"] == "audio":
